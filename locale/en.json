@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Tool control",
+    "description": "Per-preset tri-state control (enabled / on-demand / disabled) for DSH system tools, MCP tools, and skills, with a global default layer. On-demand tools are cataloged and materialized on first tool_info read.",
+    "detail": "docs/DETAIL.md"
+  }
+}

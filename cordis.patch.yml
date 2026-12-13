@@ -1,0 +1,4 @@
+- insert:
+    - id: tool-control
+      name: '@local/dsh-tool-control'
+      config: {}

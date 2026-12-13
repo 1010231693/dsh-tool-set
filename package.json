@@ -1,0 +1,22 @@
+{
+  "name": "@local/dsh-tool-control",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "按全局/预设两级生效范围，对 DSH 系统工具、MCP 工具、技能提供三态控制（启用/按需/禁用），按需工具经 tool_info 物化。",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": ["index.js", "client.js", "cordis.patch.yml", "locale/*.json", "docs", "icon.svg"],
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": ["@deepseek-ai/dsh-client-ui-settings-general"]
+    }
+  }
+}
