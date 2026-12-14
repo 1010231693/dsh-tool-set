@@ -48,6 +48,10 @@ Then open **Settings → Tool Control**. Changes affect new requests; the curren
 
 ## Changelog
 
+### v0.3.1
+
+- Adds localization support; fixes preset switching not applying tool settings.
+
 ### v0.3.0
 
 - Adds localization support; fixes preset switching not applying tool settings.
@@ -55,10 +59,6 @@ Then open **Settings → Tool Control**. Changes affect new requests; the curren
 ### v0.2.0
 
 - Adds configuration import and export, and description translation for tools.
-
-### v0.1.0
-
-- Initial release. Three-state control for tools / MCP / skills, global and per-preset overrides, on-demand materialization via `tool_info`, system-prompt cleanup, and configuration export/import.
 
 ## Known limitations
 
