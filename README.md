@@ -4,9 +4,13 @@
 
 按「全局 + 预设」两级生效范围，用 **启用 / 按需 / 禁用** 三态管理 DSH 的工具与技能，把不用的工具定义移出上下文，显著降低每次会话的 token 占用。未配置的条目保持 DSH 原生行为，装上即可无感使用。
 
-![工具控制面板](./assets/screenshot-settings.png)
+<p align="center">
+  <img src="./assets/screenshot-settings.png" alt="工具控制面板" width="60%">
+</p>
 
-![条目说明弹窗](./assets/screenshot-detail.png)
+<p align="center">
+  <img src="./assets/screenshot-detail.png" alt="条目说明弹窗" width="60%">
+</p>
 
 ## 它解决什么问题
 
