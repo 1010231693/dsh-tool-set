@@ -1,35 +1,50 @@
-# dsh-tool-control（工具控制）
+# dsh-tool-set · 工具控制
 
-DSH 插件：按「全局一级 + 预设二级」两级生效范围，对 DSH 系统工具、MCP 工具、技能提供三态控制（启用 / 按需调用 / 禁用），减少未用工具对上下文的占用。设置面板新增「工具控制」页。
+[English](./README.en-US.md) · 简体中文
+
+按「全局 + 预设」两级生效范围，用 **启用 / 按需 / 禁用** 三态管理 DSH 的工具与技能，把不用的工具定义移出上下文，显著降低每次会话的 token 占用。未配置的条目保持 DSH 原生行为，装上即可无感使用。
+
+## 它解决什么问题
+
+DSH 每次请求都会把全部可用工具的定义和参数结构塞进上下文。工具越多，开销越大，哪怕你根本用不到它们。本插件让你按条目决定：
+
+- **启用**：和原来一样，完整说明与参数每次都在，随时可调。
+- **按需**：不占工具定义；只在一句「按需目录」里留下说明，需要时让模型调用 `tool_info(名字)` 取参数，读完本会话内就能直接调用。
+- **禁用**：从工具清单、系统提示词、技能目录里彻底消失，模型看不到也调不到。
+
+作用对象包括 DSH 内置工具、MCP 工具、技能；可按全局设默认值，每个预设再单独覆盖。
+
+## 安装
+
+```bash
+dsh plugin --profile web add dsh-tool-set
+```
+
+装好后到「设置 → 工具控制」打开面板。设置只影响新请求，当前会话不会被打断。
+
+## 使用
+
+- **两级配置**：「全局」是所有预设的默认值；每个预设页继承全局，可逐条覆盖。面板用琥珀色数字标出每个预设改了几条。
+- **分组操作**：按 DSH 内置工具 / 各 MCP 服务 / 技能分组，默认折叠。组头的三个按钮可整组设为某一状态，按钮上的数字是该状态下当前的条目数。
+- **改单条**：展开分组，点行末的启用 / 按需 / 禁用。
+- **改说明**：点某行的描述，可在弹窗里编辑「按需短说明」；留空则自动取完整说明的首句。
+- **配置搬家**：面板右上角「导出配置」把状态存成 JSON 到下载目录；换机器后点「导入配置」，从剪贴板或下载目录读取。目标机器上不存在的工具、预设、技能会被自动忽略，不会导致整份导入失败。
 
 ## 设计文档
 
-- `GLOSSARY.md`：术语表（三态、按需目录、物化、生效态、预设覆盖、原生基线、短说明）。
-- `docs/adr/0001-on-demand-materialization.md`：按需调用采用物化机制（含被否决方案）。
-- `docs/adr/0002-two-level-effective-scope.md`：全局 + 预设覆盖两层生效范围。
-- `docs/DETAIL.md`：插件详情页（功能 / 用法 / 限制）。
-- `prototype/`：三版原型 HTML + 终版截图（方案 A 为最终布局）。
+- `GLOSSARY.md`：术语表（三态、按需目录、物化、生效态、预设覆盖、原生基线）。
+- `docs/adr/0001-on-demand-materialization.md`：按需调用为何采用物化机制。
+- `docs/adr/0002-two-level-effective-scope.md`：全局 + 预设两层的取舍。
+- `docs/DETAIL.md`：详情页文案。
 
-## 实现要点
+## 更新
 
-- **Host（index.js）**：
-  - 配置存于插件 Config 的三个 JSON 字符串字段：`statesJson`（稀疏三态）、`summariesJson`（短说明覆盖）、`universeJson`（Host 计算的工具宇宙，供面板只读）。
-  - `agent/created` 时按 agent 预设解析生效态（预设覆盖 → 全局 → 原生基线），对非启用工具在 `agent.ctx` 上 `tools.restrict({deny})`；按需/禁用工具因此从 schema 呈现、查找、执行三处对齐移除。
-  - 按需目录以 scoped systemPrompt section 注入（名称 `tool-control-catalog`）。
-  - `tool_info(name)` 元工具：返回完整说明 + 参数 schema，并把该工具**物化**（从 deny 集移除后重应用 restriction），本会话内恢复原生可调用。
-  - 技能三态：`tools/pre-execute` 拦截 `skill` 调用，禁用/按需未物化时拒绝并引导。
-  - 工具宇宙每 60 秒重算一次，经 configEditor 写回 `universeJson`。
-- **Client（client.js）**：在 `settings.section` 注册 id `tool-control` 的设置页；布局 = 原型方案 A 终版（tab 栏 全局》预设、分组折叠、组头一键三态、行内三态 + 描述弹窗、继承/覆盖标记、恢复继承、清空覆盖、统计与预估节省）。读写经 `ctx.remote.settings.describe()/update(ns, patch, revision)`，ns 按含 `tool-control` 反查。
+### v0.1.0
 
-## 安装与迭代
-
-- 安装：`plugin_manager install_bundle` 指向本目录（或 Plugins → Add plugin 选本目录）。
-- 改代码后：`set_plugin include:tool-control enabled:true` 触发重组（Client 改动经 HMR 到已打开页面）。
-- 本目录 `node_modules/@deepseek-ai/schemastery` 是指向 profile 同名包的 junction：profile 链接安装下 Host 的 bare import 只从真实目录向上解析，缺它则 `ERR_MODULE_NOT_FOUND`。
+- 首次发布。支持工具 / MCP / 技能的三态控制、全局与预设两级覆盖、`tool_info`按需物化、系统提示词净化、配置导出与导入。
 
 ## 已知限制
 
-- 隐藏工具被硬调用时返回 DSH 原生 unknown-tool 错误（发生在 pre-execute 之前，文案不可改写）；引导依赖按需目录与 `tool_info`。
-- 技能摘要块（available_skills）由技能包自带 section 生成，v1 不过滤其文本。
-- 状态改动对新会话生效；运行中会话保持启动时组成。
-- 工具宇宙刷新周期 60 秒。
+- 按需档目前仍保留工具声明（只省参数结构），不能把该条目的全部定义移出上下文。
+- 被禁用的工具若被硬调用，返回 DSH 原生的 unknown-tool 错误，文案不可自定义。
+- 状态改动对新请求生效；已物化的条目在本会话保持可调用。
