@@ -4,14 +4,16 @@ English · [简体中文](./README.md)
 
 A DeepSeek Harness plugin that manages tools and skills with three states — **Enabled / On-demand / Disabled** — across two scopes (global and per-preset). Unused tool definitions are kept out of the context, cutting token usage on every session. Anything you don't configure keeps DSH's native behavior, so installing it changes nothing by default.
 
-![Tool Control panel](./assets/screenshot-settings.png)
+![Tool Control panel](./assets/screenshot-settings-en.png)
+
+![Description dialog](./assets/screenshot-detail-en.png)
 
 ## What it solves
 
 DSH puts every available tool's definition and parameter schema into the context on each request. The more tools you have, the larger the bill — even for tools you never use. This plugin lets you decide per item:
 
 - **Enabled**: native behavior. Full description and parameters present; always callable.
-- **On-demand**: no tool definition injected. Only a one-line entry in an on-demand catalog; the model calls `tool_info(name)` to fetch parameters, then the item becomes callable for the rest of the session.
+- **On-demand**: the tool definition keeps an `[on-demand]` tag plus its full description, the parameter schema is not injected; how to use it is stated once in the system prompt. The model calls `tool_info(name)` to fetch parameters, then the item becomes callable for the rest of the session.
 - **Disabled**: gone from the tool list, the system prompt, and the skill catalog. The model can neither see nor call it.
 
 Applies to DSH built-in tools, MCP tools, and skills. Set a global default, then override per preset as needed.
@@ -41,6 +43,10 @@ Then open **Settings → Tool Control**. Changes affect new requests; the curren
 - `docs/DETAIL.md`: detail-page copy.
 
 ## Changelog
+
+### v0.3.0
+
+- Adds localization support; fixes preset switching not applying tool settings.
 
 ### v0.2.0
 

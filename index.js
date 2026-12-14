@@ -11,19 +11,19 @@ import crypto from 'node:crypto';
 const HOST_LANG_FILE = path.join(process.env.USERPROFILE || process.env.HOME || '.', '.dsh', 'dsh-tool-set-lang.json');
 const HOST_I18N = {
   zh: {
-    catTitle: '# 按需条目（dsh-tool-set）',
-    catLede: '以下条目的完整说明已给出，但参数 schema 未注入。需要调用时先 tool_info(name) 读取参数 schema；读取后即物化，本会话内恢复原生可调用。',
-    catHeading: '## 按需',
+    odPrefix: '[按需] ',
+    odNote: '工具定义或技能目录中带 [按需] 标记的条目：只有说明，参数 schema / 技能正文未注入。需要调用时先 tool_info("<名字>") 读取；读取后即物化，本会话内恢复原生可调用。',
     groupSys: 'DSH 内置工具', groupSkills: '技能 Skills',
-    noDesc: '{name}：（该条目未提供说明）', summaryFallback: '{name}：按需时注入完整说明原文',
-    infoDesc: '读取按需条目的参数 schema（技能为正文节选）；首次读取即物化，本会话内该条目恢复原生可调用。name 取自按需目录。',
-    infoNameDesc: '按需目录中的工具或技能名称。',
+    noDesc: '{name}：（该条目未提供说明）', summaryFallback: '{name}：按需时把完整说明写进工具定义',
+    infoDesc: '读取按需条目的参数 schema（技能为正文节选）；首次读取即物化，本会话内该条目恢复原生可调用。name 取自工具定义或技能目录。',
+    infoNameDesc: '按需条目的工具名或技能名。',
     notFound: '未找到 {name}。', schemaTitle: '## 参数 schema',
-    materializedTool: '已物化：本会话内可直接调用 {name}（说明见按需目录）。',
+    materializedTool: '已物化：本会话内可直接调用 {name}（说明见其工具定义）。',
     skillTitle: '# 技能 {name}', skillBody: '## 正文（节选）',
     materializedSkill: '已物化：本会话内可用 skill 工具加载 {name}。', emptyName: '(空)',
     denyDisabled: '技能 {name} 在当前范围被禁用（dsh-tool-set）。',
     denyOndemandReason: '技能 {name} 为按需：先调用 tool_info 读取其说明（读取后本会话内可加载）。',
+    denyOndemandTool: '工具 {name} 为按需：先调用 tool_info("{name}") 读取参数 schema（读取后本会话内可调用）。',
     denyOndemandMessage: '技能 {name} 为按需：先调用 tool_info 读取其说明。',
     dlgExportTitle: '导出工具控制配置', dlgImportTitle: '导入工具控制配置',
     dlgJsonFilter: 'JSON 文件 (*.json)|*.json|所有文件 (*.*)|*.*', dlgAllFiles: '所有文件',
@@ -32,19 +32,19 @@ const HOST_I18N = {
     errReadFail: '读取 {file} 失败：{err}', errParseFail: '读取或解析失败：{err}', presetPrefix: '预设:',
   },
   en: {
-    catTitle: '# On-demand items (dsh-tool-set)',
-    catLede: 'The full descriptions of the items below are provided, but their parameter schemas are not injected. Before calling one, use tool_info(name) to read its parameter schema; reading it materializes the item, and it becomes natively callable for this session.',
-    catHeading: '## On-demand',
+    odPrefix: '[on-demand] ',
+    odNote: 'Items marked [on-demand] in tool definitions or the skill catalog show their description only; the parameter schema / skill body is not injected. Before calling one, read it with tool_info("<name>"); reading materializes it and restores native callability for this session.',
     groupSys: 'DSH built-in tools', groupSkills: 'Skills',
-    noDesc: '{name}: (no description provided)', summaryFallback: '{name}: injects the full description on demand',
-    infoDesc: 'Read the parameter schema of an on-demand item (for skills, an excerpt of the body); the first read materializes it and restores native callability in this session. name comes from the on-demand catalog.',
-    infoNameDesc: 'Name of a tool or skill in the on-demand catalog.',
+    noDesc: '{name}: (no description provided)', summaryFallback: '{name}: writes the full description into the tool definition on demand',
+    infoDesc: 'Read the parameter schema of an on-demand item (for skills, an excerpt of the body); the first read materializes it and restores native callability in this session. name comes from the tool definitions or the skill catalog.',
+    infoNameDesc: 'Name of an on-demand tool or skill.',
     notFound: 'Not found: {name}.', schemaTitle: '## Parameter schema',
-    materializedTool: 'Materialized: you can call {name} directly in this session (description in the on-demand catalog).',
+    materializedTool: 'Materialized: you can call {name} directly in this session (description in its tool definition).',
     skillTitle: '# Skill {name}', skillBody: '## Body (excerpt)',
     materializedSkill: 'Materialized: you can load {name} with the skill tool in this session.', emptyName: '(empty)',
     denyDisabled: 'Skill {name} is disabled in the current scope (dsh-tool-set).',
     denyOndemandReason: 'Skill {name} is on-demand: call tool_info first to read its description (then it can be loaded in this session).',
+    denyOndemandTool: 'Tool {name} is on-demand: call tool_info("{name}") first to read its parameter schema (then it becomes callable in this session).',
     denyOndemandMessage: 'Skill {name} is on-demand: call tool_info first to read its description.',
     dlgExportTitle: 'Export tool control config', dlgImportTitle: 'Import tool control config',
     dlgJsonFilter: 'JSON files (*.json)|*.json|All files (*.*)|*.*', dlgAllFiles: 'All files',
@@ -53,19 +53,19 @@ const HOST_I18N = {
     errReadFail: 'Failed to read {file}: {err}', errParseFail: 'Failed to read or parse: {err}', presetPrefix: 'preset:',
   },
   ja: {
-    catTitle: '# オンデマンド項目（dsh-tool-set）',
-    catLede: '以下の項目は完全な説明のみを注入し、パラメータ schema は注入していません。呼び出す前に tool_info(name) で schema を読んでください。読むと物化され、このセッション内でネイティブに呼び出せます。',
-    catHeading: '## オンデマンド',
+    odPrefix: '［オンデマンド］',
+    odNote: 'ツール定義またはスキル一覧で［オンデマンド］と付いた項目は説明のみで、パラメータ schema / スキル本文は注入されていません。呼び出す前に tool_info("<名前>") で読んでください。読むと物化され、このセッション内でネイティブに呼び出せます。',
     groupSys: 'DSH 組み込みツール', groupSkills: 'スキル',
     noDesc: '{name}：（この項目の説明はありません）', summaryFallback: '{name}：オンデマンド時に完全な説明を注入',
-    infoDesc: 'オンデマンド項目のパラメータ schema を読み取ります（スキルは本文の抜粋）。初回読み取りで物化され、このセッション内でネイティブに呼び出せます。name はオンデマンド一覧から取得します。',
-    infoNameDesc: 'オンデマンド一覧にあるツールまたはスキル名。',
+    infoDesc: 'オンデマンド項目のパラメータ schema を読み取ります（スキルは本文の抜粋）。初回読み取りで物化され、このセッション内でネイティブに呼び出せます。name はツール定義かスキル一覧から取得します。',
+    infoNameDesc: 'オンデマンド項目のツール名またはスキル名。',
     notFound: '{name} が見つかりません。', schemaTitle: '## パラメータ schema',
-    materializedTool: '物化済み：このセッション内で {name} を直接呼び出せます（説明はオンデマンド一覧）。',
+    materializedTool: '物化済み：このセッション内で {name} を直接呼び出せます（説明はツール定義）。',
     skillTitle: '# スキル {name}', skillBody: '## 本文（抜粋）',
     materializedSkill: '物化済み：このセッション内で skill ツールから {name} を読み込めます。', emptyName: '（空）',
     denyDisabled: 'スキル {name} は現在の範囲で無効です（dsh-tool-set）。',
     denyOndemandReason: 'スキル {name} はオンデマンドです：先に tool_info で説明を読んでください（読むとこのセッション内で読み込めます）。',
+    denyOndemandTool: 'ツール {name} はオンデマンドです：先に tool_info("{name}") でパラメータ schema を読んでください（読むとこのセッション内で呼び出せます）。',
     denyOndemandMessage: 'スキル {name} はオンデマンドです：先に tool_info で説明を読んでください。',
     dlgExportTitle: 'ツール制御設定をエクスポート', dlgImportTitle: 'ツール制御設定をインポート',
     dlgJsonFilter: 'JSON ファイル (*.json)|*.json|すべてのファイル (*.*)|*.*', dlgAllFiles: 'すべてのファイル',
@@ -74,19 +74,19 @@ const HOST_I18N = {
     errReadFail: '{file} の読み込みに失敗：{err}', errParseFail: '読み込みまたは解析に失敗：{err}', presetPrefix: 'プリセット:',
   },
   es: {
-    catTitle: '# Elementos bajo demanda (dsh-tool-set)',
-    catLede: 'Los elementos siguientes incluyen su descripción completa, pero su esquema de parámetros no se inyecta. Antes de llamar, usa tool_info(name) para leer el esquema; al leerlo se materializa y queda invocable de forma nativa en esta sesión.',
-    catHeading: '## Bajo demanda',
+    odPrefix: '[bajo demanda] ',
+    odNote: 'Los elementos marcados [bajo demanda] en las definiciones de herramientas o el catálogo de habilidades solo muestran su descripción; el esquema de parámetros / cuerpo de la habilidad no se inyecta. Antes de llamar, léelo con tool_info("<nombre>"); al leerlo se materializa y vuelve a ser invocable de forma nativa en esta sesión.',
     groupSys: 'Herramientas integradas de DSH', groupSkills: 'Habilidades',
     noDesc: '{name}: (sin descripción)', summaryFallback: '{name}: inyecta la descripción completa bajo demanda',
-    infoDesc: 'Lee el esquema de parámetros de un elemento bajo demanda (para habilidades, un extracto del cuerpo); la primera lectura lo materializa y lo vuelve invocable de forma nativa en esta sesión. name proviene del catálogo bajo demanda.',
-    infoNameDesc: 'Nombre de una herramienta o habilidad del catálogo bajo demanda.',
+    infoDesc: 'Lee el esquema de parámetros de un elemento bajo demanda (para habilidades, un extracto del cuerpo); la primera lectura lo materializa y lo vuelve invocable de forma nativa en esta sesión. name proviene de las definiciones de herramientas o del catálogo de habilidades.',
+    infoNameDesc: 'Nombre de una herramienta o habilidad bajo demanda.',
     notFound: 'No se encontró {name}.', schemaTitle: '## Esquema de parámetros',
-    materializedTool: 'Materializado: puedes llamar a {name} directamente en esta sesión (descripción en el catálogo bajo demanda).',
+    materializedTool: 'Materializado: puedes llamar a {name} directamente en esta sesión (descripción en su definición de herramienta).',
     skillTitle: '# Habilidad {name}', skillBody: '## Cuerpo (extracto)',
     materializedSkill: 'Materializado: puedes cargar {name} con la herramienta skill en esta sesión.', emptyName: '(vacío)',
     denyDisabled: 'La habilidad {name} está desactivada en el ámbito actual (dsh-tool-set).',
     denyOndemandReason: 'La habilidad {name} está bajo demanda: llama primero a tool_info para leer su descripción (después podrá cargarse en esta sesión).',
+    denyOndemandTool: 'La herramienta {name} está bajo demanda: llama primero a tool_info("{name}") para leer su esquema de parámetros (después podrá invocarse en esta sesión).',
     denyOndemandMessage: 'La habilidad {name} está bajo demanda: llama primero a tool_info para leer su descripción.',
     dlgExportTitle: 'Exportar configuración de control de herramientas', dlgImportTitle: 'Importar configuración de control de herramientas',
     dlgJsonFilter: 'Archivos JSON (*.json)|*.json|Todos los archivos (*.*)|*.*', dlgAllFiles: 'Todos los archivos',
@@ -95,19 +95,19 @@ const HOST_I18N = {
     errReadFail: 'Error al leer {file}: {err}', errParseFail: 'Error al leer o analizar: {err}', presetPrefix: 'preajuste:',
   },
   fr: {
-    catTitle: '# Éléments à la demande (dsh-tool-set)',
-    catLede: 'Les éléments ci-dessous fournissent leur description complète, mais leur schéma de paramètres n’est pas injecté. Avant d’appeler, utilisez tool_info(name) pour lire le schéma ; la lecture matérialise l’élément, qui devient appelable nativement dans cette session.',
-    catHeading: '## À la demande',
+    odPrefix: '[à la demande] ',
+    odNote: 'Les éléments marqués [à la demande] dans les définitions d’outils ou le catalogue de compétences n’affichent que leur description ; le schéma des paramètres / le corps de la compétence n’est pas injecté. Avant d’appeler, lisez-le avec tool_info("<nom>") ; la lecture le matérialise et rétablit l’appel natif dans cette session.',
     groupSys: 'Outils intégrés DSH', groupSkills: 'Compétences',
     noDesc: '{name} : (aucune description fournie)', summaryFallback: '{name} : injecte la description complète à la demande',
-    infoDesc: 'Lit le schéma de paramètres d’un élément à la demande (pour les compétences, un extrait du corps) ; la première lecture le matérialise et le rend appelable nativement dans cette session. name vient du catalogue à la demande.',
-    infoNameDesc: 'Nom d’un outil ou d’une compétence du catalogue à la demande.',
+    infoDesc: 'Lit le schéma de paramètres d’un élément à la demande (pour les compétences, un extrait du corps) ; la première lecture le matérialise et le rend appelable nativement dans cette session. name vient des définitions d’outils ou du catalogue de compétences.',
+    infoNameDesc: 'Nom d’un outil ou d’une compétence à la demande.',
     notFound: 'Introuvable : {name}.', schemaTitle: '## Schéma des paramètres',
-    materializedTool: 'Matérialisé : vous pouvez appeler {name} directement dans cette session (description dans le catalogue à la demande).',
+    materializedTool: 'Matérialisé : vous pouvez appeler {name} directement dans cette session (description dans sa définition d’outil).',
     skillTitle: '# Compétence {name}', skillBody: '## Corps (extrait)',
     materializedSkill: 'Matérialisé : vous pouvez charger {name} avec l’outil skill dans cette session.', emptyName: '(vide)',
     denyDisabled: 'La compétence {name} est désactivée dans la portée actuelle (dsh-tool-set).',
     denyOndemandReason: 'La compétence {name} est à la demande : appelez d’abord tool_info pour lire sa description (ensuite elle pourra être chargée dans cette session).',
+    denyOndemandTool: 'L’outil {name} est à la demande : appelez d’abord tool_info("{name}") pour lire son schéma de paramètres (ensuite il sera appelable dans cette session).',
     denyOndemandMessage: 'La compétence {name} est à la demande : appelez d’abord tool_info pour lire sa description.',
     dlgExportTitle: 'Exporter la configuration de contrôle des outils', dlgImportTitle: 'Importer la configuration de contrôle des outils',
     dlgJsonFilter: 'Fichiers JSON (*.json)|*.json|Tous les fichiers (*.*)|*.*', dlgAllFiles: 'Tous les fichiers',
@@ -116,19 +116,19 @@ const HOST_I18N = {
     errReadFail: 'Échec de lecture de {file} : {err}', errParseFail: 'Échec de lecture ou d’analyse : {err}', presetPrefix: 'préréglage :',
   },
   de: {
-    catTitle: '# Bei-Bedarf-Einträge (dsh-tool-set)',
-    catLede: 'Die folgenden Einträge enthalten ihre vollständige Beschreibung, aber ihr Parameter-Schema wird nicht injiziert. Rufe vor dem Aufruf tool_info(name) auf, um das Schema zu lesen; das Lesen materialisiert den Eintrag, danach ist er in dieser Sitzung nativ aufrufbar.',
-    catHeading: '## Bei Bedarf',
+    odPrefix: '[bei Bedarf] ',
+    odNote: 'Einträge mit [bei Bedarf] in Werkzeugdefinitionen oder im Skill-Katalog zeigen nur ihre Beschreibung; das Parameter-Schema / der Skill-Text wird nicht injiziert. Lies den Eintrag vor dem Aufruf mit tool_info("<Name>"); das Lesen materialisiert ihn und stellt die native Aufrufbarkeit in dieser Sitzung wieder her.',
     groupSys: 'DSH-integrierte Werkzeuge', groupSkills: 'Skills',
     noDesc: '{name}: (keine Beschreibung vorhanden)', summaryFallback: '{name}: injiziert bei Bedarf die vollständige Beschreibung',
-    infoDesc: 'Liest das Parameter-Schema eines Bei-Bedarf-Eintrags (bei Skills einen Auszug des Inhalts); das erste Lesen materialisiert ihn und stellt die native Aufrufbarkeit in dieser Sitzung wieder her. name stammt aus dem Bei-Bedarf-Katalog.',
-    infoNameDesc: 'Name eines Werkzeugs oder Skills aus dem Bei-Bedarf-Katalog.',
+    infoDesc: 'Liest das Parameter-Schema eines Bei-Bedarf-Eintrags (bei Skills einen Auszug des Inhalts); das erste Lesen materialisiert ihn und stellt die native Aufrufbarkeit in dieser Sitzung wieder her. name stammt aus den Werkzeugdefinitionen oder dem Skill-Katalog.',
+    infoNameDesc: 'Name eines Werkzeugs oder Skills bei Bedarf.',
     notFound: 'Nicht gefunden: {name}.', schemaTitle: '## Parameter-Schema',
-    materializedTool: 'Materialisiert: Du kannst {name} in dieser Sitzung direkt aufrufen (Beschreibung im Bei-Bedarf-Katalog).',
+    materializedTool: 'Materialisiert: Du kannst {name} in dieser Sitzung direkt aufrufen (Beschreibung in seiner Werkzeugdefinition).',
     skillTitle: '# Skill {name}', skillBody: '## Inhalt (Auszug)',
     materializedSkill: 'Materialisiert: Du kannst {name} in dieser Sitzung mit dem skill-Werkzeug laden.', emptyName: '(leer)',
     denyDisabled: 'Skill {name} ist im aktuellen Bereich deaktiviert (dsh-tool-set).',
     denyOndemandReason: 'Skill {name} ist bei Bedarf: Rufe zuerst tool_info auf, um die Beschreibung zu lesen (danach kann er in dieser Sitzung geladen werden).',
+    denyOndemandTool: 'Werkzeug {name} ist bei Bedarf: Rufe zuerst tool_info("{name}") auf, um das Parameter-Schema zu lesen (danach ist es in dieser Sitzung aufrufbar).',
     denyOndemandMessage: 'Skill {name} ist bei Bedarf: Rufe zuerst tool_info auf, um die Beschreibung zu lesen.',
     dlgExportTitle: 'Werkzeugsteuerungs-Konfiguration exportieren', dlgImportTitle: 'Werkzeugsteuerungs-Konfiguration importieren',
     dlgJsonFilter: 'JSON-Dateien (*.json)|*.json|Alle Dateien (*.*)|*.*', dlgAllFiles: 'Alle Dateien',
@@ -137,19 +137,19 @@ const HOST_I18N = {
     errReadFail: 'Lesen von {file} fehlgeschlagen: {err}', errParseFail: 'Lesen oder Parsen fehlgeschlagen: {err}', presetPrefix: 'Preset:',
   },
   ru: {
-    catTitle: '# Элементы «по требованию» (dsh-tool-set)',
-    catLede: 'Для элементов ниже приведено полное описание, но схема параметров не внедряется. Перед вызовом прочитайте схему через tool_info(name); чтение материализует элемент, и в этой сессии он снова доступен как нативный.',
-    catHeading: '## По требованию',
+    odPrefix: '[по требованию] ',
+    odNote: 'Элементы с пометкой [по требованию] в определениях инструментов или каталоге навыков содержат только описание; схема параметров / текст навыка не внедряются. Перед вызовом прочитайте его через tool_info("<имя>"); чтение материализует элемент, и в этой сессии он снова доступен как нативный.',
     groupSys: 'Встроенные инструменты DSH', groupSkills: 'Навыки',
     noDesc: '{name}: (описание не указано)', summaryFallback: '{name}: при «по требованию» внедряется полное описание',
-    infoDesc: 'Читает схему параметров элемента «по требованию» (для навыков — фрагмент текста); первое чтение материализует его и возвращает нативную вызываемость в этой сессии. name берётся из каталога «по требованию».',
-    infoNameDesc: 'Имя инструмента или навыка из каталога «по требованию».',
+    infoDesc: 'Читает схему параметров элемента «по требованию» (для навыков — фрагмент текста); первое чтение материализует его и возвращает нативную вызываемость в этой сессии. name берётся из определений инструментов или каталога навыков.',
+    infoNameDesc: 'Имя инструмента или навыка «по требованию».',
     notFound: 'Не найдено: {name}.', schemaTitle: '## Схема параметров',
-    materializedTool: 'Материализовано: в этой сессии можно напрямую вызывать {name} (описание в каталоге «по требованию»).',
+    materializedTool: 'Материализовано: в этой сессии можно напрямую вызывать {name} (описание в его определении).',
     skillTitle: '# Навык {name}', skillBody: '## Текст (фрагмент)',
     materializedSkill: 'Материализовано: в этой сессии {name} можно загрузить через инструмент skill.', emptyName: '(пусто)',
     denyDisabled: 'Навык {name} отключён в текущей области (dsh-tool-set).',
     denyOndemandReason: 'Навык {name} «по требованию»: сначала вызовите tool_info, чтобы прочитать описание (после этого его можно загрузить в этой сессии).',
+    denyOndemandTool: 'Инструмент {name} «по требованию»: сначала вызовите tool_info("{name}"), чтобы прочитать схему параметров (после этого он будет доступен в этой сессии).',
     denyOndemandMessage: 'Навык {name} «по требованию»: сначала вызовите tool_info, чтобы прочитать описание.',
     dlgExportTitle: 'Экспорт конфигурации управления инструментами', dlgImportTitle: 'Импорт конфигурации управления инструментами',
     dlgJsonFilter: 'Файлы JSON (*.json)|*.json|Все файлы (*.*)|*.*', dlgAllFiles: 'Все файлы',
@@ -158,19 +158,19 @@ const HOST_I18N = {
     errReadFail: 'Не удалось прочитать {file}: {err}', errParseFail: 'Не удалось прочитать или разобрать: {err}', presetPrefix: 'пресет:',
   },
   pt: {
-    catTitle: '# Itens sob demanda (dsh-tool-set)',
-    catLede: 'Os itens abaixo trazem a descrição completa, mas o esquema de parâmetros não é injetado. Antes de chamar, use tool_info(name) para ler o esquema; a leitura materializa o item, e ele volta a ser chamável nativamente nesta sessão.',
-    catHeading: '## Sob demanda',
+    odPrefix: '[sob demanda] ',
+    odNote: 'Itens marcados [sob demanda] nas definições de ferramentas ou no catálogo de habilidades mostram apenas a descrição; o esquema de parâmetros / corpo da habilidade não é injetado. Antes de chamar, leia-o com tool_info("<nome>"); a leitura materializa o item e o torna chamável nativamente nesta sessão.',
     groupSys: 'Ferramentas integradas do DSH', groupSkills: 'Habilidades',
     noDesc: '{name}: (sem descrição)', summaryFallback: '{name}: injeta a descrição completa sob demanda',
-    infoDesc: 'Lê o esquema de parâmetros de um item sob demanda (para habilidades, um trecho do corpo); a primeira leitura materializa o item e restaura a chamada nativa nesta sessão. name vem do catálogo sob demanda.',
-    infoNameDesc: 'Nome de uma ferramenta ou habilidade do catálogo sob demanda.',
+    infoDesc: 'Lê o esquema de parâmetros de um item sob demanda (para habilidades, um trecho do corpo); a primeira leitura materializa o item e restaura a chamada nativa nesta sessão. name vem das definições de ferramentas ou do catálogo de habilidades.',
+    infoNameDesc: 'Nome de uma ferramenta ou habilidade sob demanda.',
     notFound: 'Não encontrado: {name}.', schemaTitle: '## Esquema de parâmetros',
-    materializedTool: 'Materializado: você pode chamar {name} diretamente nesta sessão (descrição no catálogo sob demanda).',
+    materializedTool: 'Materializado: você pode chamar {name} diretamente nesta sessão (descrição na sua definição de ferramenta).',
     skillTitle: '# Habilidade {name}', skillBody: '## Corpo (trecho)',
     materializedSkill: 'Materializado: você pode carregar {name} com a ferramenta skill nesta sessão.', emptyName: '(vazio)',
     denyDisabled: 'A habilidade {name} está desativada no escopo atual (dsh-tool-set).',
     denyOndemandReason: 'A habilidade {name} está sob demanda: chame tool_info primeiro para ler a descrição (depois ela pode ser carregada nesta sessão).',
+    denyOndemandTool: 'A ferramenta {name} está sob demanda: chame tool_info("{name}") primeiro para ler o esquema de parâmetros (depois ela fica chamável nesta sessão).',
     denyOndemandMessage: 'A habilidade {name} está sob demanda: chame tool_info primeiro para ler a descrição.',
     dlgExportTitle: 'Exportar configuração de controle de ferramentas', dlgImportTitle: 'Importar configuração de controle de ferramentas',
     dlgJsonFilter: 'Arquivos JSON (*.json)|*.json|Todos os arquivos (*.*)|*.*', dlgAllFiles: 'Todos os arquivos',
@@ -286,9 +286,21 @@ function cfgGet(v) {
   if (v && typeof v === 'object' && typeof v.get === 'function') { try { return v.get(); } catch { return undefined; } }
   return v;
 }
-function estTokens(desc, name) {
-  const len = String(desc || '').length || String(name || '').length + 40;
-  return Math.max(120, Math.round(len / 2.5));
+    // 会话当前生效的预设：DSH 的 agentPresets.select() 往会话里追加 `agent-preset/selected`
+    // 事件（dsh-agent-preset-registry/src/index.ts:414）。session.header.agentPreset 只是
+    // 创建时的默认值——用户在界面上手动切的预设不改它，只追加事件。
+function currentPresetId(agent) {
+  try {
+    const s = agent && agent.session;
+    if (!s) return null;
+    const evs = s.events || (s.surface && s.surface.events) || [];
+    for (let i = evs.length - 1; i >= 0; i -= 1) {
+      const e = evs[i];
+      if (e && e.type === 'agent-preset/selected' && e.data && e.data.agentPreset) return String(e.data.agentPreset);
+    }
+    const h = s.header && s.header.agentPreset;
+    return h ? String(h) : null;
+  } catch { return null; }
 }
 // 面板行展示用的一句摘要（仅 UI 展示，不参与任何注入）。
 function defaultSummary(name, desc) {
@@ -296,7 +308,8 @@ function defaultSummary(name, desc) {
   if (!first) return ht('summaryFallback', { name });
   return first.length > 28 ? first.slice(0, 28) + '…' : first;
 }
-// 按需目录实际注入的文本：用户自定义优先；否则完整说明原文，不做任何截断。
+// 按需态注入工具定义的文本：用户自定义说明优先；否则该条目 description 原文，不做截断。
+// 插件不替 MCP 工具编简介——说明文本由各工具自己提供，只决定「注入哪一部分」。
 function injectText(name, desc, custom) {
   const c = String(custom || '').trim();
   if (c) return c;
@@ -506,11 +519,15 @@ export function apply(ctx, config) {
         sys.push({ ...item, name });
       }
     }
-    const withVis = (items) => items.map((it) => ({
-      ...it,
-      summary: defaultSummary(it.name, it.description),
-      visibility: Object.fromEntries(presets.map((p) => [p.id, perPreset[p.id] ? (perPreset[p.id].tools || perPreset[p.id].skills).has(it.full) : true])),
-    }));
+    // 面板展示与估算用的条目清单（brief 等字段仅 UI 使用，不参与注入）。
+    const sumAll = readSummaries();
+    const withVis = (items) => items.map((it) => {
+      return {
+        ...it,
+        summary: defaultSummary(it.name, it.description),
+        visibility: Object.fromEntries(presets.map((p) => [p.id, perPreset[p.id] ? (perPreset[p.id].tools || perPreset[p.id].skills).has(it.full) : true])),
+      };
+    });
     const groups = [{ id: 'sys', label: ht('groupSys'), items: withVis(sys) }];
     for (const [server, arr] of mcp) groups.push({ id: 'mcp-' + server, label: 'MCP · ' + server, items: withVis(arr) });
     groups.push({
@@ -523,13 +540,15 @@ export function apply(ctx, config) {
           const db = rb === undefined ? 9 : rb;
           return da !== db ? da - db : String(a[0]).localeCompare(String(b[0]));
         })
-        .map(([name, info]) => ({
-          full: name, name, description: info.description, src: info.src,
-          descChars: String(info.description || '').length, schemaChars: 0,
-          modelInvocable: info.modelInvocable !== false,
-          summary: defaultSummary(name, info.description),
-          visibility: Object.fromEntries(presets.map((p) => [p.id, perPreset[p.id] ? perPreset[p.id].skills.has(name) : true])),
-        })),
+        .map(([name, info]) => {
+          return {
+            full: name, name, description: info.description, src: info.src,
+            descChars: String(info.description || '').length, schemaChars: 0,
+            modelInvocable: info.modelInvocable !== false,
+            summary: defaultSummary(name, info.description),
+            visibility: Object.fromEntries(presets.map((p) => [p.id, perPreset[p.id] ? perPreset[p.id].skills.has(name) : true])),
+          };
+        }),
     });
     return { presets, groups };
   };
@@ -578,47 +597,29 @@ export function apply(ctx, config) {
     return { applied, ignored, statesJson: JSON.stringify(next), summariesJson: JSON.stringify(nextSum) };
   };
 
-  /* ---------- 按需目录 ---------- */
-  // 只注入「按需」条目：完整说明原文（或用户自定义文本），只省掉参数 schema。
-  // 禁用条目一律不注入——它们已从工具声明里摘掉，再列一遍等于主动提示模型去核实那份清单。
-  // 原生就 modelInvocable=false 的技能（SKILL.md 里的 disable-model-invocation）也不重复注入。
-  const buildCatalog = (state) => {
-    const sum = readSummaries();
-    const u = universeCache;
-    if (!u) return '';
-    const st = readState();
-    const ondemand = [];
-    for (const g of u.groups) for (const it of g.items) {
-      if (it.modelInvocable === false) continue;
-      const m = modeOf(st, state.scope, it.full);
-      if (m === 'ondemand' && !state.materialized.has(it.full) && !state.skillAllow.has(it.full)) {
-        ondemand.push({ group: g.label, name: it.name, text: injectText(it.name, it.description, sum[it.full]) });
-      }
-    }
-    if (!ondemand.length) return '';
-    const lines = [
-      ht('catTitle'),
-      ht('catLede'),
-      ht('catHeading'),
-    ];
-    for (const o of ondemand) lines.push(`### ${o.name}（${o.group}）\n${o.text}`);
-    return lines.join('\n');
-  };
+  /* ---------- 按需：改写工具定义（说明进 description，schema 剥离） ---------- */
+  // DSH 发给模型的「工具定义」只有 name / description / parameters（见 dsh-tools 的
+  // projectToolSchema()）。因此按需态不再往系统提示词写一节目录，而是把说明直接写进该
+  // 工具自己的 description：模型在工具列表里就看见它做什么，只是没有参数 schema。
+  // 禁用条目仍然整条从工具声明里摘掉（投影里做）。
+  const OD_PARAMETERS = Object.freeze({ type: 'object', properties: {} });
+  const ondemandDefinition = (def, name, custom) => ({
+    ...def,
+    // 只加一个短标记；「怎么用」的说明只在系统提示词注入一次（见 odNote section），
+    // 不在每个工具定义里重复——26 个 MCP 工具重复一句就是 2.6K 字符。
+    description: ht('odPrefix') + injectText(name, def.description, custom),
+    parameters: OD_PARAMETERS,
+  });
 
   /* ---------- 每 agent 装配 ---------- */
-  // 技能影子注册：把按需/禁用技能以同名 runtime 技能覆盖为 modelInvocable:false。
-  // 2026-12-14 实测（DSH 桌面版）：register 调用成功，但重新 list 时 modelInvocable 仍为 true
-  // （日志 shadow verify 0/1），即同名 runtime 条目没有赢过用户层技能，原生目录不受影响。
-  // 因此默认关闭，技能三态仍由 pre-execute 拦截 + 按需目录承载。
-  const USE_SHADOW = false;
   const setupAgent = (agent) => {
     const pctx = agent.ctx;
-    let presetId = null;
-    try { presetId = agent.session?.header?.agentPreset ?? null; } catch { /* ignore */ }
-    const scope = presetId ?? 'global';
+    let initialPreset = null;
+    try { initialPreset = currentPresetId(agent); } catch { /* ignore */ }
+    const scope = initialPreset ?? 'global';
     const state = {
-      agent, presetId, scope, materialized: new Set(), skillAllow: new Set(),
-      hidden: new Set(), restrictDispose: null, shadow: new Map(), skillModes: null,
+      agent, scope, materialized: new Set(), skillAllow: new Set(),
+      hidden: new Set(), restrictDispose: null, skillModes: null,
     };
     const applyRestrict = () => {
       try { state.restrictDispose?.(); } catch { /* ignore */ }
@@ -629,106 +630,104 @@ export function apply(ctx, config) {
       }
     };
     state.applyRestrict = applyRestrict;
-    const applyShadow = async () => {
-      if (!USE_SHADOW || !state.skillModes) return;
-      const st = state.states || readState();
-      // 影子注册落在插件根 ctx 的层（全局可见），因此只对「全局层」来的非启用项使用；
-      // 预设自己覆盖的项仍走 pre-execute 拦截 + 目录注入，避免误伤其它预设。
-      const srcOf = (n) => (st.presets[scope] && st.presets[scope][n]) ? 'preset' : (st.global[n] ? 'global' : 'native');
-      for (const [name, m] of Object.entries(state.skillModes)) {
-        const wantHidden = (m === 'ondemand' || m === 'disabled') && !state.skillAllow.has(name) && srcOf(name) !== 'preset';
-        const cur = state.shadow.get(name);
-        if (wantHidden && !cur) {
-          try {
-            const def = await ctx.skills.get(name, state.skillKey ? { scope: state.skillKey } : {});
-            if (!def || !def.content) { debugLog('shadow skip ' + name + ' (no def)'); continue; }
-            const reg = {
-              name: def.name || name,
-              description: def.description || '',
-              content: def.content,
-            };
-            if (def.path) reg.path = def.path;
-            if (def.whenToUse) reg.whenToUse = def.whenToUse;
-            if (def.resourceBase) reg.resourceBase = def.resourceBase;
-            if (def.metadata) reg.metadata = def.metadata;
-            reg.invocation = {
-              modelInvocable: false,
-              userInvocable: !(def.invocation && def.invocation.userInvocable === false),
-            };
-            const dispose = ctx.skills.register(reg);
-            state.shadow.set(name, dispose);
-            debugLog('shadow+ ' + name + ' (' + m + ')');
-          } catch (e) { debugLog('shadow FAIL ' + name + ': ' + (e && e.message)); }
-        } else if (!wantHidden && cur) {
-          try { cur(); } catch { /* ignore */ }
-          state.shadow.delete(name);
-          debugLog('shadow- ' + name);
-        }
-      }
-      if (state.shadow.size) {
-        try {
-          const after = (await ctx.skills.list(state.skillKey ? { scope: state.skillKey } : {})) || [];
-          const ok = after.filter((x) => state.shadow.has(x.name) && x.invocation && x.invocation.modelInvocable === false).length;
-          debugLog('shadow verify ' + ok + '/' + state.shadow.size + ' scope=' + scope);
-        } catch (e) { debugLog('shadow verify failed: ' + (e && e.message)); }
-      }
+    // 当前 scope 下是否存在按需条目：没有就不注入那句入口说明。
+    const hasOndemand = () => {
+      try {
+        const st = readState();
+        const scopeSt = (st.presets || {})[state.scope] || {};
+        const names = new Set([...Object.keys(st.global || {}), ...Object.keys(scopeSt)]);
+        for (const n of names) if (modeOf(st, state.scope, n) === 'ondemand') return true;
+        return false;
+      } catch { return false; }
     };
-    state.applyShadow = applyShadow;
-    const disposeShadows = () => {
-      for (const [, d] of state.shadow) { try { d(); } catch { /* ignore */ } }
-      state.shadow.clear();
-      debugLog('shadow dispose all ' + scope);
-    };
-    try { pctx.effect(() => disposeShadows); } catch { /* ignore */ }
-    // 按需目录：最先注册，避免与后续异步装配竞争首轮 prompt。
+    // 说明不再走系统提示词；只留一句「[按需] 标记怎么用」，全篇注入一次（有按需条目时才注入）。
     try {
-      pctx.systemPrompt.section({ name: 'tool-set-catalog', order: 800, text: () => buildCatalog(state) });
-      debugLog('catalog section registered scope=' + scope);
-    } catch (e) { debugLog('catalog section FAILED: ' + (e && e.message)); }
+      pctx.systemPrompt.section({ name: 'tool-set-od-note', order: 800, text: () => hasOndemand() ? ht('odNote') : '' });
+      debugLog('scope ready=' + scope + ' (od note section registered)');
+    } catch (e) { debugLog('od note section FAILED: ' + (e && e.message)); }
     // 禁用工具的 tool:* 使用指引也一并撤掉：只留名字清单反而诱导模型去核对。
     try {
       pctx.on('system-prompt/assemble', async (assembly, _context, next) => {
         const resolved = await next();
         if (!resolved || !Array.isArray(resolved.sections)) return resolved;
         const st2 = readState();
-        const presets2 = st2.presets || {};
-        const off = (n) => {
-          if (st2.global[n] !== 'disabled') return false;
-          for (const p of Object.values(presets2)) if (p && p[n] === 'enabled') return false;
-          return true;
-        };
+        // 生效态必须按本 agent 的范围解析（预设覆盖 → 全局 → 原生基线）。
+        // 只看全局层会漏掉「预设页里全部禁用」的情况，导致 mcp:<server> 简介继续注入。
+        const off = (n) => modeOf(st2, state.scope, n) === 'disabled';
         const names = resolved.sections.map((s) => String((s && s.name) || ''));
-        state.sectionNames = names.join(',');
         // 某 MCP 服务的工具全被禁用时，连它的服务简介一起撤掉。
-        const u2 = universeCache;
+        // 清单必须来自「注册全量」，不能用本 agent 可见的工具：被禁用的已进 restrict 的 deny，
+        // 在 rawGetAll(agent) 里根本看不到，用它建表永远查不到这个服务。
+        // 三个来源合并（宿主层注册 / 宇宙并集 / 配置里出现过的名字），错过预热也不会漏判。
         const byServer = new Map();
-        if (u2) {
-          for (const g of u2.groups) for (const it of g.items) {
-            const m = /^mcp__(.+?)__/.exec(it.full || '');
-            if (!m) continue;
-            if (!byServer.has(m[1])) byServer.set(m[1], []);
-            byServer.get(m[1]).push(it.full);
-          }
-        }
+        const addServerTool = (fullName) => {
+          const m = /^mcp__(.+?)__/.exec(typeof fullName === 'string' ? fullName : '');
+          if (!m) return;
+          if (!byServer.has(m[1])) byServer.set(m[1], new Set());
+          byServer.get(m[1]).add(fullName);
+        };
+        const addAll = (list) => { for (const t of list || []) addServerTool(t && (t.name || t)); };
+        try { addAll(rawGetAll()); } catch { /* ignore */ }
+        try { addAll(rawGetAll(agent)); } catch { /* ignore */ }
+        if (universeCache) for (const g of universeCache.groups) for (const it of g.items) addServerTool(it.full || it.name);
+        for (const n of Object.keys(st2.global || {})) addServerTool(n);
+        for (const n of Object.keys((st2.presets || {})[state.scope] || {})) addServerTool(n);
         const serverAllOff = (server) => {
           const list = byServer.get(server);
-          if (!list || !list.length) return false;
-          return list.every((n) => off(n));
+          if (!list || !list.size) return false;
+          return [...list].every((n) => off(n));
         };
         const anyServerOn = [...byServer.keys()].some((s) => !serverAllOff(s));
-        const kept = resolved.sections.filter((s) => {
+        // 资源服务列表段会把所有 MCP 服务名写成数组。只撤整段不够——部分服务全禁时，
+        // 名字还留在数组里。全禁的服务名从这里删掉；列表被删空则整段撤。
+        const patchResourceServers = (sec) => {
+          const text = String((sec && sec.text) || '');
+          const bannedServers = [...byServer.keys()].filter((s) => serverAllOff(s));
+          if (!bannedServers.length) return sec;
+          let touched = false;
+          let emptied = false;
+          const next = text.replace(/\[([^[\]]*)\]/g, (all, inner) => {
+            const list = inner.split(',').map((x) => x.trim().replace(/^["']|["']$/g, '')).filter(Boolean);
+            if (!list.length) return all;
+            const keptNames = list.filter((n) => !bannedServers.includes(n));
+            if (keptNames.length === list.length) return all;
+            touched = true;
+            if (!keptNames.length) { emptied = true; return all; }
+            return '[' + keptNames.map((n) => '"' + n + '"').join(',') + ']';
+          });
+          if (emptied) return null;
+          if (!touched) return sec;
+          debugLog('mcp-resource-servers: dropped ' + bannedServers.join(','));
+          return { ...sec, text: next };
+        };
+        // 按需未物化的工具：原生 guidance 段一并撤掉，说明只留在工具定义的 description 里，
+        // 避免同一份简介同时进「工具定义」和「系统提示词」（dsh-doc 的 tool-design 明确要求只说一次）。
+        const isOd = (n) => modeOf(st2, state.scope, n) === 'ondemand' && !state.materialized.has(n);
+        const kept = [];
+        for (const s of resolved.sections) {
           const nm = String((s && s.name) || '');
-          if (nm.startsWith('tool:')) return !off(nm.slice(5));
-          if (nm.startsWith('mcp:')) return !serverAllOff(nm.slice(4));
-          // 资源服务段落列举所有 MCP 服务名：全部服务都被禁用时整段撤掉。
-          if (nm === 'mcp-resource-servers') {
-            if (byServer.size && !anyServerOn) return false;
-            const t = String((s && s.text) || '');
-            if (!state.mcpResLogged) { state.mcpResLogged = true; debugLog('mcp-resource-servers text: ' + t.replace(/\s+/g, ' ').slice(0, 300)); }
-            return true;
+          if (nm.startsWith('tool:')) {
+            const tn = nm.slice(5);
+            if (!off(tn) && !isOd(tn)) kept.push(s);
+            continue;
           }
-          return true;
-        });
+          if (nm.startsWith('mcp:')) {
+            // dsh-mcp-client 注册的服务简介段名是 `mcp:<server>:tools`（tool-loading.ts），
+            // 旧代码按 `mcp:<server>` 比对，服务名后面多出的 `:tools` 让判定永远不成立。
+            const rest = nm.slice(4);
+            const server = rest.endsWith(':tools') ? rest.slice(0, -6) : rest;
+            if (!serverAllOff(server)) kept.push(s);
+            continue;
+          }
+          // 资源服务段落列举所有 MCP 服务名：整段撤或按服务名逐一删。
+          if (nm === 'mcp-resource-servers') {
+            if (byServer.size && !anyServerOn) continue;
+            const patched = patchResourceServers(s);
+            if (patched) kept.push(patched);
+            continue;
+          }
+          kept.push(s);
+        }
         if (kept.length === resolved.sections.length) return resolved;
         debugLog('assemble: dropped ' + (resolved.sections.length - kept.length) + ' tool section(s) from [' + names.join(',') + ']');
         return { ...resolved, sections: kept };
@@ -740,70 +739,150 @@ export function apply(ctx, config) {
       pctx.on('agent/pre-step', async (_payload, next) => {
         const decision = await next();
         if (!decision || decision.kind === 'reject' || !Array.isArray(decision.messages)) return decision;
-        if (!state.preStepLogged) {
-          state.preStepLogged = true;
-          debugLog('pre-step kind=' + decision.kind + ' msgs=' + decision.messages.length + ' sources=' + decision.messages.map((m) => (m && m.source && m.source.kind) || '?').join(','));
-        }
-        // 原生技能目录（<available_skills>）只留「启用」项：
-        // 禁用的一律不出现；按需的已由 tool-set-catalog（system prompt）注入简介，
-        // 这里再从 <available_skills> 摘掉，避免同一份简介进两次上下文；启用项走 DSH 原生，不干涉。
+        // 原生技能目录（<available_skills>）就是技能的「工具定义」：
+        // 禁用项整行摘掉；按需项留在原位、描述换成用户自定义说明（未填则原文）+ 短标记；
+        // 启用项不干涉。原生因 disable-model-invocation 不列出的按需技能要补一行——
+        // 否则面板里改的自定义说明没有任何地方能体现。
         const stNow = readState();
-        const offSkill = (name) => {
-          const m = modeOf(stNow, state.scope, name);
-          if (m === 'ondemand') return !state.skillAllow.has(name);
-          return m === 'disabled';
-        };
+        const sumNow = readSummaries();
+        const skillMode = (name) => modeOf(stNow, state.scope, name);
+        const hideSkill = (name) => skillMode(name) === 'disabled';
+        const tagSkill = (name) => skillMode(name) === 'ondemand' && !state.skillAllow.has(name);
+        // 只加同一个短标记；怎么用由系统提示词里的那句统一说明（odNote）。
+        const odTag = ' ' + ht('odPrefix').trim();
         // 条目起始行：- / * 开头，名字可带反引号，后接冒号（兼容 "- name: desc" 与 "- `name`: desc"）。
         const START_RE = /^\s*[-*]\s+(`?)([^`\s:：]+)\1\s*[:：]?/;
+        const customOf = (name) => String(sumNow[name] || '').trim();
         let changed = false;
         const messages = [];
         for (const msg of decision.messages) {
           const src = msg && msg.source;
           if (!src || src.kind !== 'skill-catalog' || !Array.isArray(src.entries)) { messages.push(msg); continue; }
-          const banned = new Set(src.entries.filter((e) => e && offSkill(e.name)).map((e) => e.name));
-          if (!banned.size) { messages.push(msg); continue; }
+          const present = new Set(src.entries.map((e) => e && e.name));
+          const banned = new Set(src.entries.filter((e) => e && hideSkill(e.name)).map((e) => e.name));
+          const tagged = new Set(src.entries.filter((e) => e && !banned.has(e.name) && tagSkill(e.name)).map((e) => e.name));
+          // 候选来自配置，而不是 skills.list()：DSH 不把 disable-model-invocation 的技能
+          // 列进 list（handoff 就是这种），按 list 挑候选永远补不到它。
+          // 逐个用 skills.get() 确认是技能；取不到定义但不是工具（rawGetAll 的工具名）时，
+          // 只有用户填了自定义说明才补——避免把工具名混进技能目录。
+          const cfgNames = new Set([
+            ...Object.keys(stNow.global || {}),
+            ...Object.keys((stNow.presets || {})[state.scope] || {}),
+          ]);
+          const toolNames = new Set();
+          try { for (const t of rawGetAll() || []) toolNames.add(t.name); } catch { /* ignore */ }
+          const extraText = new Map();
+          for (const n of cfgNames) {
+            if (present.has(n) || !tagSkill(n)) continue;
+            let def = null;
+            try { def = await ctx.skills.get(n, state.skillKey ? { scope: state.skillKey } : {}); } catch { def = null; }
+            if (!def && toolNames.has(n)) continue;
+            const d = customOf(n) || String((def && (def.description || def.whenToUse)) || '');
+            if (!def && !d) continue;
+            extraText.set(n, d);
+          }
+          const extra = [...extraText.keys()];
+          if (!banned.size && !tagged.size && !extra.length) { messages.push(msg); continue; }
           changed = true;
-          const keptEntries = src.entries.filter((e) => !banned.has(e.name));
-          if (!keptEntries.length) { debugLog('skill catalog: dropped whole message (' + banned.size + ' hidden)'); continue; }
+          if (banned.size) {
+            const keptEntries = src.entries.filter((e) => !banned.has(e.name));
+            if (!keptEntries.length && !extra.length) { debugLog('skill catalog: dropped whole message (' + banned.size + ' hidden)'); continue; }
+          }
           const blocks = Array.isArray(msg.content) ? msg.content : [];
           let hidLines = 0;
-          const nextBlocks = blocks.map((b) => {
+          let tagLines = 0;
+          let retitled = 0;
+          let retitledLines = 0;
+          let nextBlocks = blocks.map((b) => {
             if (!b || b.type !== 'text' || typeof b.text !== 'string') return b;
             const out = [];
             let dropping = false;
+            let tagging = false;
+            let currentName = '';
             for (const ln of b.text.split('\n')) {
+              let isStart = false;
+              let lineName = '';
               if (/^\s*[-*]\s+\S/.test(ln)) {
+                isStart = true;
                 const hit = START_RE.exec(ln);
-                dropping = !!(hit && banned.has(hit[2]));
+                lineName = hit ? hit[2] : '';
+                currentName = lineName;
+                dropping = !!lineName && banned.has(lineName);
+                tagging = !!lineName && tagged.has(lineName);
               } else if (/^\s*$/.test(ln) || /^\s*</.test(ln)) {
                 dropping = false; // 空行或 <available_skills> 标签行：结束当前条目块
+                tagging = false;
+                currentName = '';
               }
               // 非条目起始的非空行 = 上一块的续行，沿用 dropping
               if (dropping) { hidLines++; continue; }
+              // 描述已被自定义说明替换：原描述的续行一并丢掉，避免新旧两段并存。
+              if (tagging && !isStart && currentName && customOf(currentName)) { retitledLines++; continue; }
+              if (tagging && isStart) {
+                const custom = customOf(lineName);
+                let line = ln;
+                if (custom) {
+                  const hit = START_RE.exec(ln);
+                  const cut = ln.slice(0, hit.index + hit[0].length);
+                  line = (/[:：]\s*$/.test(hit[0]) ? cut.replace(/[:：]\s*$/, ': ') : cut + ': ') + custom;
+                  retitled++;
+                }
+                out.push(line + odTag);
+                tagLines++;
+                continue;
+              }
               out.push(ln);
             }
             return { ...b, text: out.join('\n') };
           });
-          debugLog('skill catalog: hid ' + banned.size + ' skill(s), ' + hidLines + ' line(s) (disabled / on-demand)');
+          // 补条目：插在 </available_skills> 之前；找不到标签就接到最后一个文本块。
+          if (extra.length) {
+            const lines = extra.map((n) => {
+              const d = extraText.get(n) || '';
+              return `- \`${n}\`${d ? ': ' + d : ''}${odTag}`;
+            });
+            let done = false;
+            nextBlocks = nextBlocks.map((b) => {
+              if (done || !b || b.type !== 'text' || typeof b.text !== 'string') return b;
+              if (!b.text.includes('</available_skills>')) return b;
+              done = true;
+              return { ...b, text: b.text.replace('</available_skills>', lines.join('\n') + '\n</available_skills>') };
+            });
+            if (!done) {
+              for (let i = nextBlocks.length - 1; i >= 0; i -= 1) {
+                const b = nextBlocks[i];
+                if (b && b.type === 'text' && typeof b.text === 'string') {
+                  nextBlocks = nextBlocks.slice();
+                  nextBlocks[i] = { ...b, text: b.text.replace(/\s*$/, '') + '\n' + lines.join('\n') + '\n' };
+                  break;
+                }
+              }
+            }
+          }
+          debugLog('skill catalog: hid ' + banned.size + ' disabled / tagged ' + tagLines + ' on-demand, retitled ' + retitled + ', appended ' + extra.length + ', ' + hidLines + ' line(s)');
           messages.push({ ...msg, content: nextBlocks });
         }
         return changed ? { ...decision, messages } : decision;
       }, { prepend: true });
     } catch (e) { debugLog('pre-step hook failed: ' + (e && e.message)); }
     try {
-      const visible = rawGetAll(pctx) || [];
+      const visible = rawGetAll(agent) || [];
       const st = readState();
-      state.hidden = new Set(visible.map((t) => t.name).filter((n) => modeOf(st, scope, n) !== 'enabled'));
+      // 只有「禁用」进 restrict：按需必须保留工具声明（简介就写在它的 description 里），
+      // 靠 tools/pre-execute 拦调用、tool_info 物化放行。
+      state.hidden = new Set(visible.map((t) => t.name).filter((n) => modeOf(st, state.scope, n) === 'disabled'));
     } catch (e) { console.warn('[tool-set] getAll failed:', e); }
     applyRestrict();
     try {
       // 技能清单必须按「预设作用域」取，否则只能看到全局层的少量技能。
-      // 与 universe 构建同一路径：agentPresets.acquireScope(presetId) → key。
+      // 与 universe 构建同一路径：agentPresets.acquireScope(scope) → key。
+      // 用 state.scope 而不是创建时的 presetId：用户可能后来切了预设。
       const loadSkillList = async () => {
         let lease = null;
         let key = null;
-        if (presetId) {
-          try { lease = await ctx.agentPresets.acquireScope(presetId); key = lease && lease.key; } catch (e) { debugLog('acquireScope failed: ' + (e && e.message)); }
+        const pid = state.scope && state.scope !== 'global' ? state.scope : null;
+        if (pid) {
+          try { lease = await ctx.agentPresets.acquireScope(pid); key = lease && lease.key; } catch (e) { debugLog('acquireScope failed: ' + (e && e.message)); }
         }
         state.skillKey = key || null;
         try {
@@ -812,14 +891,14 @@ export function apply(ctx, config) {
           try { if (lease && typeof lease[Symbol.asyncDispose] === 'function') await lease[Symbol.asyncDispose](); } catch { /* ignore */ }
         }
       };
-      const st = readState();
-      state.states = st;
-      loadSkillList().then((list) => {
-        state.skillModes = Object.fromEntries((list || []).map((s) => [s.name, modeOf(st, scope, s.name)]));
+      const refreshSkills = () => loadSkillList().then((list) => {
+        const st = readState();
+        state.skillModes = Object.fromEntries((list || []).map((s) => [s.name, modeOf(st, state.scope, s.name)]));
         const modes = Object.values(state.skillModes);
-        debugLog('skill modes n=' + modes.length + ' nonEnabled=' + modes.filter((m) => m !== 'enabled').length + ' scope=' + scope + ' key=' + (state.skillKey ? 'yes' : 'no'));
-        return applyShadow();
+        debugLog('skill modes n=' + modes.length + ' nonEnabled=' + modes.filter((m) => m !== 'enabled').length + ' scope=' + state.scope + ' key=' + (state.skillKey ? 'yes' : 'no'));
       }).catch((e) => debugLog('skills.list/modes failed: ' + (e && e.message)));
+      state.refreshSkills = refreshSkills;
+      refreshSkills();
     } catch { /* ignore */ }
     agentStates.set(agent, state);
   };
@@ -827,16 +906,48 @@ export function apply(ctx, config) {
     const agent = payload && payload.agent ? payload.agent : payload;
     if (agent && agent.ctx) setupAgent(agent);
   });
+  // 会话尚未开始时用户切换预设（agentPresets.select）会 emit 这个事件。
+  // setupAgent 已经在 created 时按 events 读了最新值；这里兜底处理「先建 agent、后切预设」。
+  ctx.on('agent-preset/selected', (sessionId, preset) => {
+    if (!sessionId || !preset) return;
+    for (const [ag, st] of agentStates) {
+      if (!ag || !ag.session || ag.session.id !== sessionId) continue;
+      if (st.scope === preset) continue;
+      st.scope = preset;
+      st.skillAllow = new Set();
+      st.materialized = new Set();
+      try {
+        const stt = readState();
+        const vis = rawGetAll(ag) || [];
+        st.hidden = new Set(vis.map((t) => t.name).filter((n) => modeOf(stt, preset, n) === 'disabled'));
+      } catch { /* ignore */ }
+      try { st.refreshSkills?.(); } catch { /* ignore */ }
+      try { st.applyRestrict(); } catch { /* ignore */ }
+      debugLog('preset switched: ' + String(sessionId).slice(0, 12) + ' -> ' + preset);
+    }
+  });
 
-  /* ---------- 技能门禁：禁用/按需未物化的技能在 pre-execute 拒绝并引导 ---------- */
+  /* ---------- 三态门禁：禁用/按需未物化的技能与工具在 pre-execute 拒绝并引导 ---------- */
+  // 按需工具虽然保留了声明（简介在 description 里），但参数 schema 没注入，
+  // 直接调用几乎一定填错参数，所以在执行前拦住、引导先 tool_info 取 schema。
   ctx.on('tools/pre-execute', async (payload, next) => {
     try {
       const exec = (payload && payload.execution) || payload;
       const agent = (payload && payload.agent) || (exec && exec.agent);
       const name = exec && (exec.name || exec.toolName);
+      if (agent && name && name !== 'skill' && name !== 'tool_info') {
+        const st = agentStates.get(agent);
+        if (st) {
+          const m = modeOf(readState(), st.scope, name);
+          if (m === 'ondemand' && !st.materialized.has(name)) {
+            const dmsg = ht('denyOndemandTool', { name });
+            return { kind: 'deny', reason: dmsg, message: dmsg };
+          }
+        }
+      }
       if (name === 'skill' && agent) {
         const st = agentStates.get(agent);
-        if (st && st.skillModes) {
+        if (st) {
           let skillName = '';
           const args = exec.args ?? exec.input ?? exec.arguments;
           try {
@@ -844,7 +955,8 @@ export function apply(ctx, config) {
             skillName = a && (a.skill || a.name) || '';
           } catch { /* ignore */ }
           if (skillName) {
-            const m = st.skillModes[skillName] ?? 'enabled';
+            // 现算，不读 skillModes 快照：用户切换预设后那份快照是旧的。
+            const m = modeOf(readState(), st.scope, skillName);
             if (m === 'disabled' && !st.skillAllow.has(skillName)) {
               const dmsg = ht('denyDisabled', { name: skillName });
               return { kind: 'deny', reason: dmsg, message: dmsg };
@@ -892,12 +1004,14 @@ export function apply(ctx, config) {
       if (def) {
         if (state) { state.materialized.add(name); state.applyRestrict(); }
         const schema = def.parameters ?? def.schema ?? {};
-        return { text: `# ${name}\n\n${ht('schemaTitle')}\n\n\`\`\`json\n${JSON.stringify(schema, null, 2)}\n\`\`\`\n\n${ht('materializedTool', { name })}` };
+        // 按需态只把简介写进工具定义，完整说明留在这里现取。
+        const full = String(def.description || '').trim();
+        return { text: `# ${name}\n\n${full ? full + '\n\n' : ''}${ht('schemaTitle')}\n\n\`\`\`json\n${JSON.stringify(schema, null, 2)}\n\`\`\`\n\n${ht('materializedTool', { name })}` };
       }
       let sk = null;
       try { sk = await ctx.skills.get(name, state && state.skillKey ? { scope: state.skillKey } : {}); } catch { /* ignore */ }
       if (sk) {
-        if (state) { state.skillAllow.add(name); state.materialized.add(name); try { await state.applyShadow?.(); } catch { /* ignore */ } }
+        if (state) { state.skillAllow.add(name); state.materialized.add(name); state.applyRestrict(); }
         const body = String(sk.content || '').slice(0, 1500);
         return { text: `${ht('skillTitle', { name })}\n\n${sk.description || ''}\n\n${ht('skillBody')}\n\n${body}\n\n${ht('materializedSkill', { name })}` };
       }
@@ -1140,8 +1254,10 @@ export function apply(ctx, config) {
   // dsh-tools 的 candidate() 先取 own 注册、再看 restriction 是否 admits，
   // 所以 tools.restrict() 遮蔽不了 Agent 自己注册的工具（write/edit/glob/grep 等 51 个）。
   // 模型实际看到的工具列表来自 ctx.tools.getAll(scope)（「scope's registrations after
-  // shadowing and restrictions」），因此在这里做一层投影：全局禁用、没有任何预设显式启用、
-  // 且本会话尚未物化的工具，从声明里摘掉——注册仍在，tool_info 读过即放行。
+  // shadowing and restrictions」），因此在这里做一层投影：
+  //   · 禁用且未物化 → 从声明里整条摘掉；
+  //   · 按需且未物化 → 保留声明，把简介写进 description、parameters 换成空对象（schema 不占上下文）；
+  //   · 其余照原样。注册本身不动，tool_info 读过即放行 / 恢复完整定义。
   try {
     const tools = ctx.tools;
     const projected = function (scope) {
@@ -1149,21 +1265,42 @@ export function apply(ctx, config) {
       if (!Array.isArray(list) || !list.length) return list;
       const st = readState();
       const presets = st.presets || {};
+      const sum = readSummaries();
+      // scope 就是 Agent（dsh-tools 的 ToolStep.capture → ctx.tools.getAll(agent)）。
+      // 能对上装配状态时，按该 agent 的生效范围精确解析（预设覆盖 → 全局 → 原生基线），
+      // 否则（其它调用方传 scope key）才退回「全局 + 任一预设显式启用」的宽松判断。
+      const stAgent = scope && typeof scope === 'object' ? agentStates.get(scope) : null;
       const allowed = new Set();
-      for (const s of agentStates.values()) {
-        for (const n of s.materialized) allowed.add(n);
-        for (const n of s.skillAllow) allowed.add(n);
-      }
-      return list.filter((t) => {
-        const name = t && t.name;
-        if (!name || name === 'tool_info') return true;
-        if (st.global[name] !== 'disabled') return true;
-        if (allowed.has(name)) return true;
-        for (const p of Object.values(presets)) {
-          if (p && p[name] === 'enabled') return true;
+      if (stAgent) {
+        for (const n of stAgent.materialized) allowed.add(n);
+        for (const n of stAgent.skillAllow) allowed.add(n);
+      } else {
+        for (const s of agentStates.values()) {
+          for (const n of s.materialized) allowed.add(n);
+          for (const n of s.skillAllow) allowed.add(n);
         }
-        return false;
-      });
+      }
+      const modeFor = (name) => {
+        if (stAgent) return modeOf(st, stAgent.scope, name);
+        let presetEnabled = false;
+        for (const p of Object.values(presets)) {
+          if (p && p[name] === 'enabled') { presetEnabled = true; break; }
+        }
+        return presetEnabled ? 'enabled' : (st.global[name] || 'enabled');
+      };
+      const out = [];
+      for (const t of list) {
+        const name = t && t.name;
+        if (!name || name === 'tool_info') { out.push(t); continue; }
+        const mode = modeFor(name);
+        if (mode === 'disabled') {
+          if (allowed.has(name)) out.push(t); // 已物化：本会话恢复原生可调用
+          continue;
+        }
+        if (mode === 'ondemand' && !allowed.has(name)) { out.push(ondemandDefinition(t, name, sum[name])); continue; }
+        out.push(t);
+      }
+      return out;
     };
     Object.defineProperty(tools, 'getAll', { value: projected, configurable: true, writable: true });
     const d = Object.getOwnPropertyDescriptor(tools, 'getAll');

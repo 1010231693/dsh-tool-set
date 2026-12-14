@@ -10,5 +10,5 @@ DSH 每次会话把全部挂载工具的完整说明与参数 schema 注入上�
 ## Consequences
 
 - 三态统一实现为「全量定义注册在 agent.ctx + 每个 agent 一套 restriction（`{allow?, deny?}` 名称名单）」；物化 = 去掉该名称后重应用 restriction。`dsh-subagent` 已有 `childCtx.tools.restrict(composition.toolFilter)` 先例。
-- 物化发生时工具清单中途变化，会触发一次请求缓存 miss；按需目录走 `systemPrompt.section()`，与工具注册表互不干扰。
+- 物化发生时工具清单中途变化，会触发一次请求缓存 miss；按需说明写在工具自己的 description 里，系统提示词只留一句 `odNote`（有按需条目时才注入），与工具注册表互不干扰。
 - `tool_info` 自身永远启用，不受三态控制；禁用工具被硬调时返回引导错误。

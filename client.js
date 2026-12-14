@@ -11,9 +11,12 @@ window.__ModuleLoader__.load({
 .tc{--bg:#0e1013;--panel:#15181d;--panel2:#1a1e24;--line:#272c34;--line2:#313843;--text:#e7e9ec;--muted:#98a1ad;--dim:#6b7480;--accent:#4c8dff;--accent-soft:rgba(76,141,255,.16);--green:#3fb950;--green-soft:rgba(63,185,80,.16);--red:#e5534b;--red-soft:rgba(229,83,75,.14);color:var(--text);font-size:14px;line-height:1.5}
 .tc .lede{color:var(--muted);margin:0 0 16px;font-size:13px}
 .tc .io{margin-left:auto;display:flex;gap:8px;align-items:center}
-.tc .iobtn{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:6px;padding:3px 10px;font-size:12px;cursor:pointer;font-family:inherit;line-height:1.6}
+.tc .iobtn{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:6px;padding:3px 10px;font-size:12px;cursor:pointer;font-family:inherit;line-height:1.6;white-space:nowrap;flex:0 0 auto}
 .tc .iobtn:hover{border-color:var(--accent);color:var(--accent)}
-.tc .iomsg{max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;color:var(--accent);cursor:pointer}
+.tc .iomsg{font-size:11.5px;color:var(--accent);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+/* 导出 / 导入结果独占一行（不能和模型胶囊、按钮挤在一行，否则会把它们压到换行） */
+.tc .iomsg-row{display:flex;align-items:center;gap:8px;margin:-4px 0 10px;min-width:0;width:100%}
+.tc .iomsg-row .iomsg{flex:1 1 auto}
 .tc .notice .x{opacity:.6}
 .tc .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
 .tc .tabs button{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:5px 16px;font-size:13px;cursor:pointer;font-family:ui-monospace,Consolas,"PingFang SC",monospace}
@@ -88,7 +91,7 @@ window.__ModuleLoader__.load({
 .tcpop-actions .cancel{background:transparent;color:var(--muted)}
 .tc .err{color:#f07d76;font-size:13px}
 .tc .mw{position:relative;display:inline-block}
-.tc .mchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--panel);color:var(--text);border-radius:999px;padding:2px 10px 2px 11px;font:inherit;font-size:11.5px;cursor:pointer;line-height:1.7}
+.tc .mchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--panel);color:var(--text);border-radius:999px;padding:2px 10px 2px 11px;font:inherit;font-size:11.5px;cursor:pointer;line-height:1.7;white-space:nowrap;flex:0 0 auto}
 .tc .mchip:hover{border-color:var(--accent)}
 .tc .mchip .mcl{color:var(--dim);font-size:10.5px}
 .tc .mchip .mname{font-weight:600;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -122,20 +125,20 @@ window.__ModuleLoader__.load({
     const I18N = {
       zh: {
         title: '工具控制', lede: '全局为默认配置；每个预设继承全局，并可单独覆盖。未配置的预设保持 DSH 自带行为。', sepTitle: '一级 → 二级', global: '全局',
-        globalDesc: '所有预设的默认值', presetDesc: '继承全局，可逐格覆盖', clearScope: '清空本预设覆盖', export: '导出配置', import: '导入配置',
+        globalDesc: '所有预设的默认值', presetDesc: '继承全局，可逐格覆盖', export: '导出配置', import: '导入配置',
         exportTitle: '另存为：选择任意磁盘位置导出 JSON（记住上次目录）', importTitle: '打开：选择任意位置的导出 JSON 导入（记住上次目录）；当前不存在的工具 / 预设 / 技能会被忽略',
         exporting: '正在等待选择保存位置…', exportCanceled: '已取消导出', exported: '已导出到 {path}（全局 {global} 项，预设 {presets} 个）', exportFailed: '导出失败：{err}',
         importing: '正在等待选择导入文件…', importCanceled: '已取消导入', importFailed: '导入失败：{err}', imported: '导入完成：应用 {applied} 项，忽略 {ignored} 项', ignorePrefix: '（忽略：{list}）',
         statEnabled: '启用', statOndemand: '按需', statDisabled: '禁用', statSave: '预估节省 {k}k tokens / 会话',
-        hint1: '按需项注入完整说明、只省掉参数 schema；模型调入口工具 ', hint2: ' 取 schema 后即可调用。该入口常驻、', hintEm: '不受三态控制', hint3: '，也不在下方分组中。',
+        hint1: '按需项的说明直接写进它自己的工具定义、参数 schema 不注入；模型调入口工具 ', hint2: ' 取 schema 后即可调用。该入口常驻、', hintEm: '不受三态控制', hint3: '，也不在下方分组中。',
         groupCount: '{n} 项', groupNonEnabled: ' · {n} 项非启用', groupAllEnabled: ' · 全部启用', groupBulkTitle: '一键切换该类下所有工具的状态', groupBulkCountTitle: '当前 {label} 的数量',
         groupSys: 'DSH 内置工具', groupSkills: '技能 Skills',
         tagOver: '覆盖', tagInherit: '继承', tagRestore: '恢复继承（清除本预设对该项的覆盖）', tagSrcTitle: '来源：{src}', srcBundled: '内置', srcCustom: '预设', srcUser: '用户', srcProject: '项目',
         tagNativeHidden: '原生隐藏', tagNativeHiddenTitle: 'SKILL.md 声明了 disable-model-invocation：原生就不进模型目录，三态对它没有实际影响',
         rowFallback: '{tool}：按需读取完整说明后调用', rowDescTitle: '单击查看完整说明 / 自定义注入文本（此行仅展示）',
-        modalTitle: '{tool}（{scope}）', modalFullLabel: '完整详细说明（只读 · 按需时全文注入，不截断）', modalFullEmpty: '（该条目未提供说明）',
+        modalTitle: '{tool}（{scope}）', modalFullLabel: '完整详细说明（只读 · 按需时写入工具定义 / 技能目录条目，不截断）', modalFullEmpty: '（该条目未提供说明）',
         modalCustomLabel: '自定义说明（可选 · 留空 = 注入上方完整说明原文）', modalPlaceholder: '留空即注入上方原文',
-        modalHint: '仅按需状态生效：留空注入上方全文，填写则按你的文本注入。启用状态仍走 DSH 原生注入，此处不影响。',
+        modalHint: '仅按需状态生效：留空写上方全文，填写则用你的文本（工具写进其工具定义，技能写进目录条目）。启用状态仍走 DSH 原生注入，此处不影响。',
         loading: '加载中…', cancel: '取消', save: '保存',
         errNoRemote: '客户端缺少 ctx.remote.settings。', errWriteFailed: '写入失败：{err}', errNotFound: '未找到 tool-set 设置行。', errNotFoundDetail: '未找到 tool-set 设置行。最后一次 describe 返回：{detail}',
         trModel: '翻译模型', trModelTip: '选择对工具描述进行翻译的模型', trModelNone: '未选择', trNoModels: '未获取到模型列表', trSearchModel: '搜索模型…', trTranslate: '翻译', trBusy: '翻译中…', trTranslated: '译文', trOriginal: '原文', trCached: '已缓存 · {time}', trNotTranslated: '未翻译', trLang: '目标语言：{lang} · 跟随 DSH', trWarnIncomplete: '译文可能不完整，可再点“翻译”重试', trFail: '翻译失败：{err}', trNoModel: '请先选择翻译模型', trViewOriginal: '当前为原文', trViewTranslated: '当前为译文',
@@ -143,20 +146,20 @@ window.__ModuleLoader__.load({
       },
       en: {
         title: 'Tool control', lede: 'Global is the default; each preset inherits it and can override per item. Unconfigured presets keep DSH native behavior.', sepTitle: 'Level 1 → Level 2', global: 'Global',
-        globalDesc: 'Default for all presets', presetDesc: 'Inherits global; override per item', clearScope: 'Clear preset overrides', export: 'Export config', import: 'Import config',
+        globalDesc: 'Default for all presets', presetDesc: 'Inherits global; override per item', export: 'Export config', import: 'Import config',
         exportTitle: 'Save as: choose any location to export JSON (last folder remembered)', importTitle: 'Open: choose an exported JSON anywhere (last folder remembered); missing tools / presets / skills are ignored',
         exporting: 'Waiting for save location…', exportCanceled: 'Export canceled', exported: 'Exported to {path} (global {global}, presets {presets})', exportFailed: 'Export failed: {err}',
         importing: 'Waiting for import file…', importCanceled: 'Import canceled', importFailed: 'Import failed: {err}', imported: 'Imported: {applied} applied, {ignored} ignored', ignorePrefix: ' (ignored: {list})',
         statEnabled: 'Enabled', statOndemand: 'On demand', statDisabled: 'Disabled', statSave: 'Est. saving {k}k tokens / session',
-        hint1: 'On-demand items inject the full description and omit only the parameter schema; the model reads the schema via ', hint2: ' and can then call it. This entry is always available, ', hintEm: 'not controlled by the tri-state', hint3: ', and is not listed in the groups below.',
+        hint1: 'On-demand items keep their description inside the tool definition itself and omit the parameter schema; the model reads the schema via ', hint2: ' and can then call it. This entry is always available, ', hintEm: 'not controlled by the tri-state', hint3: ', and is not listed in the groups below.',
         groupCount: '{n} items', groupNonEnabled: ' · {n} not enabled', groupAllEnabled: ' · all enabled', groupBulkTitle: 'Set every item in this group at once', groupBulkCountTitle: 'Current {label} count',
         groupSys: 'DSH built-in tools', groupSkills: 'Skills',
         tagOver: 'Override', tagInherit: 'Inherited', tagRestore: 'Restore inheritance (clear this preset override)', tagSrcTitle: 'Source: {src}', srcBundled: 'bundled', srcCustom: 'preset', srcUser: 'user', srcProject: 'project',
         tagNativeHidden: 'native hidden', tagNativeHiddenTitle: 'SKILL.md declares disable-model-invocation: it is not in the model catalog natively; the tri-state has no effect on it',
         rowFallback: '{tool}: read the full description on demand before calling', rowDescTitle: 'Click to view the full description / custom injected text (display only)',
-        modalTitle: '{tool} ({scope})', modalFullLabel: 'Full description (read-only · injected in full when on demand, not truncated)', modalFullEmpty: '(no description for this item)',
+        modalTitle: '{tool} ({scope})', modalFullLabel: 'Full description (read-only · written into the tool definition / skill catalog entry when on demand, not truncated)', modalFullEmpty: '(no description for this item)',
         modalCustomLabel: 'Custom description (optional · empty = inject the full description above)', modalPlaceholder: 'Empty = inject the text above',
-        modalHint: 'Only applies to on-demand items: empty injects the full text above, otherwise your text is injected. Enabled items still use DSH native injection.',
+        modalHint: 'Only applies to on-demand items: empty writes the full text above, otherwise your text is used (tools go into their tool definition, skills into the catalog entry). Enabled items still use DSH native injection.',
         loading: 'Loading…', cancel: 'Cancel', save: 'Save',
         errNoRemote: 'Client is missing ctx.remote.settings.', errWriteFailed: 'Write failed: {err}', errNotFound: 'tool-set settings row not found.', errNotFoundDetail: 'tool-set settings row not found. Last describe returned: {detail}',
         trModel: 'Translation model', trModelTip: 'Choose the model used to translate tool descriptions', trModelNone: 'Not selected', trNoModels: 'No models available', trSearchModel: 'Search models…', trTranslate: 'Translate', trBusy: 'Translating…', trTranslated: 'Translation', trOriginal: 'Original', trCached: 'Cached · {time}', trNotTranslated: 'Not translated', trLang: 'Target language: {lang} · follows DSH', trWarnIncomplete: 'Translation may be incomplete; click Translate again to retry', trFail: 'Translation failed: {err}', trNoModel: 'Select a translation model first', trViewOriginal: 'Currently showing original', trViewTranslated: 'Currently showing translation',
@@ -164,12 +167,12 @@ window.__ModuleLoader__.load({
       },
       ja: {
         title: 'ツール制御', lede: 'グローバルが既定値です。各プリセットはグローバルを継承し、項目ごとに上書きできます。未設定のプリセットは DSH 本来の動作を保ちます。', sepTitle: 'レベル 1 → レベル 2', global: 'グローバル',
-        globalDesc: 'すべてのプリセットの既定値', presetDesc: 'グローバルを継承、項目ごとに上書き可能', clearScope: 'このプリセットの上書きを消去', export: '設定をエクスポート', import: '設定をインポート',
+        globalDesc: 'すべてのプリセットの既定値', presetDesc: 'グローバルを継承、項目ごとに上書き可能', export: '設定をエクスポート', import: '設定をインポート',
         exportTitle: '名前を付けて保存：任意の場所を選んで JSON をエクスポート（前回のフォルダを記憶）', importTitle: '開く：任意の場所のエクスポート JSON をインポート（前回のフォルダを記憶）。存在しないツール / プリセット / スキルは無視されます',
         exporting: '保存先を選択中…', exportCanceled: 'エクスポートをキャンセルしました', exported: '{path} にエクスポートしました（グローバル {global} 件、プリセット {presets} 個）', exportFailed: 'エクスポート失敗：{err}',
         importing: 'インポートファイルを選択中…', importCanceled: 'インポートをキャンセルしました', importFailed: 'インポート失敗：{err}', imported: 'インポート完了：{applied} 件適用、{ignored} 件無視', ignorePrefix: '（無視：{list}）',
         statEnabled: '有効', statOndemand: 'オンデマンド', statDisabled: '無効', statSave: '推定節約 {k}k tokens / セッション',
-        hint1: 'オンデマンド項目は完全な説明のみを注入し、パラメータ schema を省略します。モデルは ', hint2: ' で schema を取得して呼び出せます。この入口は常時利用可能で、', hintEm: '三態の制御対象外', hint3: '、下のグループにも表示されません。',
+        hint1: 'オンデマンド項目は説明をツール定義自体に残し、パラメータ schema を省略します。モデルは ', hint2: ' で schema を取得して呼び出せます。この入口は常時利用可能で、', hintEm: '三態の制御対象外', hint3: '、下のグループにも表示されません。',
         groupCount: '{n} 件', groupNonEnabled: ' · {n} 件無効', groupAllEnabled: ' · すべて有効', groupBulkTitle: 'このグループの全項目を一括切替', groupBulkCountTitle: '現在の {label} 件数',
         groupSys: 'DSH 組み込みツール', groupSkills: 'スキル',
         tagOver: '上書き', tagInherit: '継承', tagRestore: '継承に戻す（このプリセットの上書きを解除）', tagSrcTitle: '出所：{src}', srcBundled: '内蔵', srcCustom: 'プリセット', srcUser: 'ユーザー', srcProject: 'プロジェクト',
@@ -185,12 +188,12 @@ window.__ModuleLoader__.load({
       },
       es: {
         title: 'Control de herramientas', lede: 'Global es la configuración predeterminada; cada preajuste lo hereda y puede sobrescribir por elemento. Los preajustes sin configurar mantienen el comportamiento nativo de DSH.', sepTitle: 'Nivel 1 → Nivel 2', global: 'Global',
-        globalDesc: 'Valor predeterminado para todos los preajustes', presetDesc: 'Hereda de global; sobrescribe por elemento', clearScope: 'Borrar sobrescrituras del preajuste', export: 'Exportar configuración', import: 'Importar configuración',
+        globalDesc: 'Valor predeterminado para todos los preajustes', presetDesc: 'Hereda de global; sobrescribe por elemento', export: 'Exportar configuración', import: 'Importar configuración',
         exportTitle: 'Guardar como: elige cualquier ubicación para exportar JSON (recuerda la última carpeta)', importTitle: 'Abrir: elige un JSON exportado en cualquier ubicación (recuerda la última carpeta); las herramientas / preajustes / habilidades inexistentes se ignoran',
         exporting: 'Esperando ubicación de guardado…', exportCanceled: 'Exportación cancelada', exported: 'Exportado a {path} (global {global}, preajustes {presets})', exportFailed: 'Error al exportar: {err}',
         importing: 'Esperando archivo de importación…', importCanceled: 'Importación cancelada', importFailed: 'Error al importar: {err}', imported: 'Importado: {applied} aplicados, {ignored} ignorados', ignorePrefix: ' (ignorados: {list})',
         statEnabled: 'Activado', statOndemand: 'Bajo demanda', statDisabled: 'Desactivado', statSave: 'Ahorro estimado {k}k tokens / sesión',
-        hint1: 'Los elementos bajo demanda inyectan la descripción completa y solo omiten el esquema de parámetros; el modelo lee el esquema con ', hint2: ' y ya puede llamarlo. Esta entrada está siempre disponible, ', hintEm: 'no la controla el tri-estado', hint3: ', y no aparece en los grupos de abajo.',
+        hint1: 'Los elementos bajo demanda mantienen la descripción en la propia definición de la herramienta y omiten el esquema de parámetros; el modelo lee el esquema con ', hint2: ' y ya puede llamarlo. Esta entrada está siempre disponible, ', hintEm: 'no la controla el tri-estado', hint3: ', y no aparece en los grupos de abajo.',
         groupCount: '{n} elementos', groupNonEnabled: ' · {n} no activados', groupAllEnabled: ' · todos activados', groupBulkTitle: 'Cambiar el estado de todo el grupo a la vez', groupBulkCountTitle: 'Cantidad actual de {label}',
         groupSys: 'Herramientas integradas de DSH', groupSkills: 'Habilidades',
         tagOver: 'Sobrescrito', tagInherit: 'Heredado', tagRestore: 'Restaurar herencia (borrar la sobrescritura de este preajuste)', tagSrcTitle: 'Origen: {src}', srcBundled: 'incluido', srcCustom: 'preajuste', srcUser: 'usuario', srcProject: 'proyecto',
@@ -206,12 +209,12 @@ window.__ModuleLoader__.load({
       },
       fr: {
         title: 'Contrôle des outils', lede: 'Global est la configuration par défaut ; chaque préréglage en hérite et peut la surcharger élément par élément. Les préréglages non configurés gardent le comportement natif de DSH.', sepTitle: 'Niveau 1 → Niveau 2', global: 'Global',
-        globalDesc: 'Valeur par défaut de tous les préréglages', presetDesc: 'Hérite du global, surcharge élément par élément', clearScope: 'Effacer les surcharges du préréglage', export: 'Exporter la configuration', import: 'Importer la configuration',
+        globalDesc: 'Valeur par défaut de tous les préréglages', presetDesc: 'Hérite du global, surcharge élément par élément', export: 'Exporter la configuration', import: 'Importer la configuration',
         exportTitle: 'Enregistrer sous : choisissez n’importe quel emplacement pour exporter le JSON (dernier dossier mémorisé)', importTitle: 'Ouvrir : choisissez un JSON exporté où vous voulez (dernier dossier mémorisé) ; les outils / préréglages / compétences inexistants sont ignorés',
         exporting: 'En attente de l’emplacement d’enregistrement…', exportCanceled: 'Export annulé', exported: 'Exporté vers {path} (global {global}, préréglages {presets})', exportFailed: 'Échec de l’export : {err}',
         importing: 'En attente du fichier d’import…', importCanceled: 'Import annulé', importFailed: 'Échec de l’import : {err}', imported: 'Import terminé : {applied} appliqués, {ignored} ignorés', ignorePrefix: ' (ignorés : {list})',
         statEnabled: 'Activé', statOndemand: 'À la demande', statDisabled: 'Désactivé', statSave: 'Économie estimée {k}k tokens / session',
-        hint1: 'Les éléments à la demande injectent la description complète et n’omettent que le schéma des paramètres ; le modèle lit le schéma via ', hint2: ' puis peut l’appeler. Cette entrée est toujours disponible, ', hintEm: 'non contrôlée par le tri-état', hint3: ', et n’apparaît pas dans les groupes ci-dessous.',
+        hint1: 'Les éléments à la demande gardent leur description dans la définition de l’outil et n’omettent que le schéma des paramètres ; le modèle lit le schéma via ', hint2: ' puis peut l’appeler. Cette entrée est toujours disponible, ', hintEm: 'non contrôlée par le tri-état', hint3: ', et n’apparaît pas dans les groupes ci-dessous.',
         groupCount: '{n} éléments', groupNonEnabled: ' · {n} non activés', groupAllEnabled: ' · tous activés', groupBulkTitle: 'Changer l’état de tout le groupe d’un coup', groupBulkCountTitle: 'Nombre actuel de {label}',
         groupSys: 'Outils intégrés DSH', groupSkills: 'Compétences',
         tagOver: 'Surchargé', tagInherit: 'Hérité', tagRestore: 'Rétablir l’héritage (effacer la surcharge de ce préréglage)', tagSrcTitle: 'Source : {src}', srcBundled: 'intégré', srcCustom: 'préréglage', srcUser: 'utilisateur', srcProject: 'projet',
@@ -227,12 +230,12 @@ window.__ModuleLoader__.load({
       },
       de: {
         title: 'Werkzeugsteuerung', lede: 'Global ist die Voreinstellung; jedes Preset erbt sie und kann pro Eintrag überschreiben. Nicht konfigurierte Presets behalten das native DSH-Verhalten.', sepTitle: 'Stufe 1 → Stufe 2', global: 'Global',
-        globalDesc: 'Standardwert für alle Presets', presetDesc: 'Erbt global, pro Eintrag überschreibbar', clearScope: 'Preset-Überschreibungen löschen', export: 'Konfiguration exportieren', import: 'Konfiguration importieren',
+        globalDesc: 'Standardwert für alle Presets', presetDesc: 'Erbt global, pro Eintrag überschreibbar', export: 'Konfiguration exportieren', import: 'Konfiguration importieren',
         exportTitle: 'Speichern unter: beliebigen Ort zum Exportieren von JSON wählen (letzter Ordner wird gemerkt)', importTitle: 'Öffnen: exportierte JSON an beliebigem Ort wählen (letzter Ordner wird gemerkt); fehlende Werkzeuge / Presets / Skills werden ignoriert',
         exporting: 'Warte auf Speicherort…', exportCanceled: 'Export abgebrochen', exported: 'Exportiert nach {path} (global {global}, Presets {presets})', exportFailed: 'Export fehlgeschlagen: {err}',
         importing: 'Warte auf Importdatei…', importCanceled: 'Import abgebrochen', importFailed: 'Import fehlgeschlagen: {err}', imported: 'Importiert: {applied} übernommen, {ignored} ignoriert', ignorePrefix: ' (ignoriert: {list})',
         statEnabled: 'Aktiviert', statOndemand: 'Bei Bedarf', statDisabled: 'Deaktiviert', statSave: 'Geschätzte Ersparnis {k}k Tokens / Sitzung',
-        hint1: 'Bei-Bedarf-Einträge injizieren die vollständige Beschreibung und lassen nur das Parameter-Schema weg; das Modell liest das Schema über ', hint2: ' und kann es dann aufrufen. Dieser Einstieg ist immer verfügbar, ', hintEm: 'nicht von der Dreizustandssteuerung betroffen', hint3: ', und erscheint nicht in den Gruppen unten.',
+        hint1: 'Bei-Bedarf-Einträge behalten die Beschreibung in der Werkzeugdefinition selbst und lassen nur das Parameter-Schema weg; das Modell liest das Schema über ', hint2: ' und kann es dann aufrufen. Dieser Einstieg ist immer verfügbar, ', hintEm: 'nicht von der Dreizustandssteuerung betroffen', hint3: ', und erscheint nicht in den Gruppen unten.',
         groupCount: '{n} Einträge', groupNonEnabled: ' · {n} nicht aktiviert', groupAllEnabled: ' · alle aktiviert', groupBulkTitle: 'Alle Einträge der Gruppe auf einmal umschalten', groupBulkCountTitle: 'Aktuelle Anzahl {label}',
         groupSys: 'DSH-integrierte Werkzeuge', groupSkills: 'Skills',
         tagOver: 'Überschrieben', tagInherit: 'Geerbt', tagRestore: 'Vererbung wiederherstellen (Überschreibung dieses Presets löschen)', tagSrcTitle: 'Quelle: {src}', srcBundled: 'integriert', srcCustom: 'Preset', srcUser: 'Benutzer', srcProject: 'Projekt',
@@ -248,12 +251,12 @@ window.__ModuleLoader__.load({
       },
       ru: {
         title: 'Управление инструментами', lede: 'Глобальные настройки — по умолчанию; каждый пресет наследует их и может переопределять по элементу. Ненастроенные пресеты сохраняют нативное поведение DSH.', sepTitle: 'Уровень 1 → Уровень 2', global: 'Глобально',
-        globalDesc: 'Значение по умолчанию для всех пресетов', presetDesc: 'Наследует глобальные, переопределяется по элементу', clearScope: 'Очистить переопределения пресета', export: 'Экспорт конфигурации', import: 'Импорт конфигурации',
+        globalDesc: 'Значение по умолчанию для всех пресетов', presetDesc: 'Наследует глобальные, переопределяется по элементу', export: 'Экспорт конфигурации', import: 'Импорт конфигурации',
         exportTitle: 'Сохранить как: выбрать любое место для экспорта JSON (последняя папка запоминается)', importTitle: 'Открыть: выбрать экспортированный JSON в любом месте (последняя папка запоминается); отсутствующие инструменты / пресеты / навыки игнорируются',
         exporting: 'Ожидание места сохранения…', exportCanceled: 'Экспорт отменён', exported: 'Экспортировано в {path} (глобально {global}, пресетов {presets})', exportFailed: 'Ошибка экспорта: {err}',
         importing: 'Ожидание файла импорта…', importCanceled: 'Импорт отменён', importFailed: 'Ошибка импорта: {err}', imported: 'Импорт завершён: применено {applied}, пропущено {ignored}', ignorePrefix: ' (пропущено: {list})',
         statEnabled: 'Включено', statOndemand: 'По требованию', statDisabled: 'Отключено', statSave: 'Оценка экономии {k}k tokens / сессия',
-        hint1: 'Элементы «по требованию» внедряют полное описание и опускают только схему параметров; модель читает схему через ', hint2: ' и затем может вызывать. Эта точка входа доступна всегда, ', hintEm: 'не управляется трёхсостоянием', hint3: ', и не отображается в группах ниже.',
+        hint1: 'Элементы «по требованию» держат описание в самом определении инструмента и опускают только схему параметров; модель читает схему через ', hint2: ' и затем может вызывать. Эта точка входа доступна всегда, ', hintEm: 'не управляется трёхсостоянием', hint3: ', и не отображается в группах ниже.',
         groupCount: '{n} элем.', groupNonEnabled: ' · {n} не включено', groupAllEnabled: ' · все включены', groupBulkTitle: 'Переключить все элементы группы сразу', groupBulkCountTitle: 'Текущее количество «{label}»',
         groupSys: 'Встроенные инструменты DSH', groupSkills: 'Навыки',
         tagOver: 'Переопределено', tagInherit: 'Унаследовано', tagRestore: 'Вернуть наследование (снять переопределение пресета)', tagSrcTitle: 'Источник: {src}', srcBundled: 'встроено', srcCustom: 'пресет', srcUser: 'пользователь', srcProject: 'проект',
@@ -269,12 +272,12 @@ window.__ModuleLoader__.load({
       },
       pt: {
         title: 'Controle de ferramentas', lede: 'Global é o padrão; cada predefinição herda e pode sobrescrever por item. Predefinições não configuradas mantêm o comportamento nativo do DSH.', sepTitle: 'Nível 1 → Nível 2', global: 'Global',
-        globalDesc: 'Valor padrão de todas as predefinições', presetDesc: 'Herda o global; sobrescreve por item', clearScope: 'Limpar sobrescritas da predefinição', export: 'Exportar configuração', import: 'Importar configuração',
+        globalDesc: 'Valor padrão de todas as predefinições', presetDesc: 'Herda o global; sobrescreve por item', export: 'Exportar configuração', import: 'Importar configuração',
         exportTitle: 'Salvar como: escolha qualquer local para exportar JSON (última pasta lembrada)', importTitle: 'Abrir: escolha um JSON exportado em qualquer local (última pasta lembrada); ferramentas / predefinições / habilidades inexistentes são ignoradas',
         exporting: 'Aguardando local de salvamento…', exportCanceled: 'Exportação cancelada', exported: 'Exportado para {path} (global {global}, predefinições {presets})', exportFailed: 'Falha ao exportar: {err}',
         importing: 'Aguardando arquivo de importação…', importCanceled: 'Importação cancelada', importFailed: 'Falha ao importar: {err}', imported: 'Importado: {applied} aplicados, {ignored} ignorados', ignorePrefix: ' (ignorados: {list})',
         statEnabled: 'Ativado', statOndemand: 'Sob demanda', statDisabled: 'Desativado', statSave: 'Economia estimada {k}k tokens / sessão',
-        hint1: 'Itens sob demanda injetam a descrição completa e omitem apenas o esquema de parâmetros; o modelo lê o esquema via ', hint2: ' e então pode chamar. Esta entrada está sempre disponível, ', hintEm: 'não controlada pelo tri-estado', hint3: ', e não aparece nos grupos abaixo.',
+        hint1: 'Itens sob demanda mantêm a descrição na própria definição da ferramenta e omitem apenas o esquema de parâmetros; o modelo lê o esquema via ', hint2: ' e então pode chamar. Esta entrada está sempre disponível, ', hintEm: 'não controlada pelo tri-estado', hint3: ', e não aparece nos grupos abaixo.',
         groupCount: '{n} itens', groupNonEnabled: ' · {n} não ativados', groupAllEnabled: ' · todos ativados', groupBulkTitle: 'Alterar o estado de todo o grupo de uma vez', groupBulkCountTitle: 'Quantidade atual de {label}',
         groupSys: 'Ferramentas integradas do DSH', groupSkills: 'Habilidades',
         tagOver: 'Sobrescrito', tagInherit: 'Herdado', tagRestore: 'Restaurar herança (limpar a sobrescrita desta predefinição)', tagSrcTitle: 'Origem: {src}', srcBundled: 'integrado', srcCustom: 'predefinição', srcUser: 'usuário', srcProject: 'projeto',
@@ -500,9 +503,11 @@ window.__ModuleLoader__.load({
         ? states.global[tool] !== undefined
         : (states.presets[scope] || {})[tool] !== undefined;
       const overrideCount = (p) => Object.keys(p === 'global' ? states.global : (states.presets[p] || {})).length;
-      const tok = (n) => Math.round(n / 2.5);
+      // 与 DSH「上下文用量」同口径：dsh-token-meter 的 CHARS_PER_TOKEN = 4
+      // （estimateToolsTokens = JSON(header.tools).length / 4）。面板数字才能和会话面板直接对照。
+      const tok = (n) => Math.round(n / 4);
       const descChars = (it) => (it.descChars != null ? it.descChars : String(it.description || '').length);
-      // 启用成本 ≈ 说明 + 参数 schema；按需成本 ≈ 说明全文（仅省掉 schema）；禁用 0。
+      // 启用成本 ≈ 说明 + 参数 schema；按需成本 ≈ 说明（schema 完全不注入）；禁用 0。
       const costTotal = (it) => Math.max(120, tok(descChars(it) + (it.schemaChars || 0)));
       const costDesc = (it) => Math.max(40, tok(descChars(it)));
       const visibleItems = (g) => (g.items || []).filter((it) => scope === 'global'
@@ -541,11 +546,6 @@ window.__ModuleLoader__.load({
       const restore = (tool) => {
         const next = JSON.parse(JSON.stringify(states));
         if (scope === 'global') delete next.global[tool]; else if (next.presets[scope]) delete next.presets[scope][tool];
-        write({ statesJson: JSON.stringify(next) });
-      };
-      const clearScope = () => {
-        const next = JSON.parse(JSON.stringify(states));
-        if (scope === 'global') next.global = {}; else delete next.presets[scope];
         write({ statesJson: JSON.stringify(next) });
       };
       const bulk = (g, m) => {
@@ -669,9 +669,7 @@ window.__ModuleLoader__.load({
           h('div', { className: 'card' },
             h('div', { className: 'scope-head' },
               h('span', null, h('b', { className: scope === 'global' ? '' : 'l2' }, scope === 'global' ? tr('global') : scope), scope === 'global' ? ' ' + tr('globalDesc') : ' ' + tr('presetDesc')),
-              scope !== 'global' && overrideCount(scope) ? h('button', { className: 'linkbtn', onClick: clearScope }, tr('clearScope')) : null,
               h('span', { className: 'io' },
-                notice ? h('span', { className: 'iomsg', title: notice, onClick: () => setNotice('') }, notice.length > 46 ? notice.slice(0, 46) + '…' : notice) : null,
                 h('span', { className: 'mw' },
                   h('button', {
                     className: 'mchip',
@@ -702,6 +700,9 @@ window.__ModuleLoader__.load({
                 h('button', { className: 'iobtn', onClick: importCfg, title: tr('importTitle') }, tr('import')),
               ),
             ),
+            // 导出 / 导入结果单独占一行：点击即清除。
+            notice ? h('div', { className: 'iomsg-row' },
+              h('span', { className: 'iomsg', title: notice, onClick: () => setNotice('') }, notice)) : null,
             h('div', { className: 'stats' },
               h('span', null, h('b', { className: 'g' }, String(stats.en)), ' ' + tr('statEnabled')),
               h('span', null, h('b', { className: 'b' }, String(stats.od)), ' ' + tr('statOndemand')),
