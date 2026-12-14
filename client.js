@@ -44,21 +44,30 @@ window.__ModuleLoader__.load({
 .tc .sp{flex:1}
 .tc .seg{display:inline-flex;gap:4px}
 .tc .seg{flex:none}
-.tc .seg button{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:2px 10px;font-size:12px;cursor:pointer}
+.tc .seg button{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:2px 8px;font-size:12px;cursor:pointer}
 .tc .seg button:hover{border-color:var(--line2);color:var(--text)}
 .tc .seg button.on-enabled{background:var(--green-soft);color:#4ccf5e;border-color:rgba(63,185,80,.45)}
 .tc .seg button.on-ondemand{background:var(--accent-soft);color:#6ea8ff;border-color:rgba(76,141,255,.45)}
 .tc .seg button.on-disabled{background:var(--red-soft);color:#f07d76;border-color:rgba(229,83,75,.4)}
 .tc .seg .n{margin-left:5px;font-size:11px;opacity:.62;font-variant-numeric:tabular-nums}
-.tc .row{display:flex;align-items:center;gap:12px;padding:6px 8px;border-radius:8px}
+/* 行内三态：合并分段控件。未选中项保持正常可读（不变暗），只用背景/字色区分选中。 */
+.tc .segm{align-items:stretch;gap:0;border:1px solid var(--line2);border-radius:999px;overflow:hidden;background:rgba(0,0,0,.15)}
+.tc .segm button{border:none;border-radius:0;padding:3px 7px;font-size:11.5px;line-height:1.4;color:var(--muted);background:transparent}
+.tc .segm button + button{border-left:1px solid var(--line2)}
+.tc .segm button:hover{color:var(--text);background:rgba(255,255,255,.05)}
+.tc .segm button.on-enabled{background:var(--green-soft);color:#4ccf5e}
+.tc .segm button.on-ondemand{background:var(--accent-soft);color:#6ea8ff}
+.tc .segm button.on-disabled{background:var(--red-soft);color:#f07d76}
+.tc .row{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;min-width:0;flex-wrap:wrap;row-gap:4px}
 .tc .row:hover{background:var(--panel2)}
-.tc .tname{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;flex:none;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tc .tdesc{flex:1;min-width:60px;color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;border-bottom:1px dashed transparent}
+.tc .tname{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;flex:0 1 auto;min-width:0;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tc .tdesc{flex:1 1 0;min-width:0;color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;border-bottom:1px dashed transparent}
+.tc .row-ops{flex:none;display:flex;gap:10px;align-items:center;margin-left:auto}
 .tc .tdesc:hover{border-bottom-color:var(--line2);color:var(--text)}
 .tc .tdesc.dimmed{color:var(--dim)}
-.tc .tag{font-size:11px;border-radius:5px;padding:1px 7px;border:1px solid var(--line);color:var(--dim);flex:none}
-.tc .tag.inherit{color:var(--muted)}
-.tc .tag.override{color:#e3b341;border-color:rgba(210,153,34,.5)}
+.tc .tag{font-size:10px;line-height:1.6;border-radius:4px;padding:0 5px;border:1px solid var(--line);color:var(--dim);flex:none}
+.tc .tag.inherit{color:var(--muted);border-color:transparent}
+.tc .tag.override{color:#c9a24a;border-color:rgba(210,153,34,.35)}
 .tc .group-body{padding:2px 12px 12px}
 .tcpop{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:24px}
 .tcpop-box{width:min(600px,94vw);max-height:86vh;overflow:auto;background:var(--panel);border:1px solid var(--line2);border-radius:12px;padding:16px 18px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
@@ -78,10 +87,243 @@ window.__ModuleLoader__.load({
 .tcpop-actions .save{background:var(--accent);border-color:var(--accent);color:#fff}
 .tcpop-actions .cancel{background:transparent;color:var(--muted)}
 .tc .err{color:#f07d76;font-size:13px}
+.tc .mw{position:relative;display:inline-block}
+.tc .mchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--panel);color:var(--text);border-radius:999px;padding:2px 10px 2px 11px;font:inherit;font-size:11.5px;cursor:pointer;line-height:1.7}
+.tc .mchip:hover{border-color:var(--accent)}
+.tc .mchip .mcl{color:var(--dim);font-size:10.5px}
+.tc .mchip .mname{font-weight:600;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tc .mchip .caret{color:var(--dim);font-size:10px}
+.tc .mmenu{position:absolute;top:calc(100% + 6px);right:0;z-index:10020;width:250px;background:#191d24;border:1px solid var(--line2);border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.55);padding:6px;max-height:320px;overflow:auto}
+.tc .msearch{width:100%;background:transparent;border:none;border-bottom:1px solid var(--line);outline:none;color:var(--text);font:inherit;font-size:12px;padding:4px 6px 6px;margin-bottom:4px}
+.tc .msearch::placeholder{color:var(--dim)}
+.tc .mg{font-size:10.5px;color:var(--dim);padding:6px 8px 2px}
+.tc .mi{display:flex;align-items:center;justify-content:space-between;width:100%;border:none;background:transparent;color:var(--text);font:inherit;font-size:12.5px;text-align:left;padding:6px 9px;border-radius:7px;cursor:pointer}
+.tc .mi:hover{background:rgba(255,255,255,.06)}
+.tc .mi.on{background:rgba(255,255,255,.08)}
+.tc .mi .mk{color:var(--accent);font-size:12px}
+.tc .mempty{padding:8px;color:var(--dim);font-size:11.5px}
+.tcpop-head .macts{margin-left:auto;display:flex;gap:8px;align-items:center}
+.tcpop .trbtn{border-radius:8px;padding:3px 12px;font:inherit;font-size:12px;cursor:pointer;border:1px solid var(--line2);background:transparent;color:var(--muted);line-height:1.6}
+.tcpop .trbtn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.tcpop .trbtn:disabled{opacity:.45;cursor:default}
+.tcpop .trbtn.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.tcpop .trbtn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.tcpop .trbtn.primary:hover:not(:disabled){filter:brightness(1.08);color:#fff}
+.tcpop .trmeta{display:flex;gap:10px;align-items:center;margin-top:6px;font-size:11px;color:var(--dim);flex-wrap:wrap}
+.tcpop .trbadge{border:1px solid var(--line);border-radius:999px;padding:0 8px;line-height:1.7}
+.tcpop .trbadge.cached{color:#8fd19e;border-color:rgba(63,185,80,.35);background:var(--green-soft)}
+.tcpop .trbadge.busy{color:#6ea8ff;border-color:rgba(76,141,255,.35);background:var(--accent-soft)}
+.tcpop .trwarn{color:#e3b341}
+.tcpop .trview{margin-left:auto;color:var(--muted);font-size:11px;white-space:nowrap}
+.tcpop .tcpop-full.trbusy{color:var(--dim)}
 `;
 
+    // ---------- 国际化：跟随 DSH 界面语言（DSH 把语言写在 <html lang>） ----------
+    const I18N = {
+      zh: {
+        title: '工具控制', lede: '全局为默认配置；每个预设继承全局，并可单独覆盖。未配置的预设保持 DSH 自带行为。', sepTitle: '一级 → 二级', global: '全局',
+        globalDesc: '所有预设的默认值', presetDesc: '继承全局，可逐格覆盖', clearScope: '清空本预设覆盖', export: '导出配置', import: '导入配置',
+        exportTitle: '另存为：选择任意磁盘位置导出 JSON（记住上次目录）', importTitle: '打开：选择任意位置的导出 JSON 导入（记住上次目录）；当前不存在的工具 / 预设 / 技能会被忽略',
+        exporting: '正在等待选择保存位置…', exportCanceled: '已取消导出', exported: '已导出到 {path}（全局 {global} 项，预设 {presets} 个）', exportFailed: '导出失败：{err}',
+        importing: '正在等待选择导入文件…', importCanceled: '已取消导入', importFailed: '导入失败：{err}', imported: '导入完成：应用 {applied} 项，忽略 {ignored} 项', ignorePrefix: '（忽略：{list}）',
+        statEnabled: '启用', statOndemand: '按需', statDisabled: '禁用', statSave: '预估节省 {k}k tokens / 会话',
+        hint1: '按需项注入完整说明、只省掉参数 schema；模型调入口工具 ', hint2: ' 取 schema 后即可调用。该入口常驻、', hintEm: '不受三态控制', hint3: '，也不在下方分组中。',
+        groupCount: '{n} 项', groupNonEnabled: ' · {n} 项非启用', groupAllEnabled: ' · 全部启用', groupBulkTitle: '一键切换该类下所有工具的状态', groupBulkCountTitle: '当前 {label} 的数量',
+        groupSys: 'DSH 内置工具', groupSkills: '技能 Skills',
+        tagOver: '覆盖', tagInherit: '继承', tagRestore: '恢复继承（清除本预设对该项的覆盖）', tagSrcTitle: '来源：{src}', srcBundled: '内置', srcCustom: '预设', srcUser: '用户', srcProject: '项目',
+        tagNativeHidden: '原生隐藏', tagNativeHiddenTitle: 'SKILL.md 声明了 disable-model-invocation：原生就不进模型目录，三态对它没有实际影响',
+        rowFallback: '{tool}：按需读取完整说明后调用', rowDescTitle: '单击查看完整说明 / 自定义注入文本（此行仅展示）',
+        modalTitle: '{tool}（{scope}）', modalFullLabel: '完整详细说明（只读 · 按需时全文注入，不截断）', modalFullEmpty: '（该条目未提供说明）',
+        modalCustomLabel: '自定义说明（可选 · 留空 = 注入上方完整说明原文）', modalPlaceholder: '留空即注入上方原文',
+        modalHint: '仅按需状态生效：留空注入上方全文，填写则按你的文本注入。启用状态仍走 DSH 原生注入，此处不影响。',
+        loading: '加载中…', cancel: '取消', save: '保存',
+        errNoRemote: '客户端缺少 ctx.remote.settings。', errWriteFailed: '写入失败：{err}', errNotFound: '未找到 tool-set 设置行。', errNotFoundDetail: '未找到 tool-set 设置行。最后一次 describe 返回：{detail}',
+        trModel: '翻译模型', trModelTip: '选择对工具描述进行翻译的模型', trModelNone: '未选择', trNoModels: '未获取到模型列表', trSearchModel: '搜索模型…', trTranslate: '翻译', trBusy: '翻译中…', trTranslated: '译文', trOriginal: '原文', trCached: '已缓存 · {time}', trNotTranslated: '未翻译', trLang: '目标语言：{lang} · 跟随 DSH', trWarnIncomplete: '译文可能不完整，可再点“翻译”重试', trFail: '翻译失败：{err}', trNoModel: '请先选择翻译模型', trViewOriginal: '当前为原文', trViewTranslated: '当前为译文',
+        modeEnabled: '启用', modeOndemand: '按需', modeDisabled: '禁用',
+      },
+      en: {
+        title: 'Tool control', lede: 'Global is the default; each preset inherits it and can override per item. Unconfigured presets keep DSH native behavior.', sepTitle: 'Level 1 → Level 2', global: 'Global',
+        globalDesc: 'Default for all presets', presetDesc: 'Inherits global; override per item', clearScope: 'Clear preset overrides', export: 'Export config', import: 'Import config',
+        exportTitle: 'Save as: choose any location to export JSON (last folder remembered)', importTitle: 'Open: choose an exported JSON anywhere (last folder remembered); missing tools / presets / skills are ignored',
+        exporting: 'Waiting for save location…', exportCanceled: 'Export canceled', exported: 'Exported to {path} (global {global}, presets {presets})', exportFailed: 'Export failed: {err}',
+        importing: 'Waiting for import file…', importCanceled: 'Import canceled', importFailed: 'Import failed: {err}', imported: 'Imported: {applied} applied, {ignored} ignored', ignorePrefix: ' (ignored: {list})',
+        statEnabled: 'Enabled', statOndemand: 'On demand', statDisabled: 'Disabled', statSave: 'Est. saving {k}k tokens / session',
+        hint1: 'On-demand items inject the full description and omit only the parameter schema; the model reads the schema via ', hint2: ' and can then call it. This entry is always available, ', hintEm: 'not controlled by the tri-state', hint3: ', and is not listed in the groups below.',
+        groupCount: '{n} items', groupNonEnabled: ' · {n} not enabled', groupAllEnabled: ' · all enabled', groupBulkTitle: 'Set every item in this group at once', groupBulkCountTitle: 'Current {label} count',
+        groupSys: 'DSH built-in tools', groupSkills: 'Skills',
+        tagOver: 'Override', tagInherit: 'Inherited', tagRestore: 'Restore inheritance (clear this preset override)', tagSrcTitle: 'Source: {src}', srcBundled: 'bundled', srcCustom: 'preset', srcUser: 'user', srcProject: 'project',
+        tagNativeHidden: 'native hidden', tagNativeHiddenTitle: 'SKILL.md declares disable-model-invocation: it is not in the model catalog natively; the tri-state has no effect on it',
+        rowFallback: '{tool}: read the full description on demand before calling', rowDescTitle: 'Click to view the full description / custom injected text (display only)',
+        modalTitle: '{tool} ({scope})', modalFullLabel: 'Full description (read-only · injected in full when on demand, not truncated)', modalFullEmpty: '(no description for this item)',
+        modalCustomLabel: 'Custom description (optional · empty = inject the full description above)', modalPlaceholder: 'Empty = inject the text above',
+        modalHint: 'Only applies to on-demand items: empty injects the full text above, otherwise your text is injected. Enabled items still use DSH native injection.',
+        loading: 'Loading…', cancel: 'Cancel', save: 'Save',
+        errNoRemote: 'Client is missing ctx.remote.settings.', errWriteFailed: 'Write failed: {err}', errNotFound: 'tool-set settings row not found.', errNotFoundDetail: 'tool-set settings row not found. Last describe returned: {detail}',
+        trModel: 'Translation model', trModelTip: 'Choose the model used to translate tool descriptions', trModelNone: 'Not selected', trNoModels: 'No models available', trSearchModel: 'Search models…', trTranslate: 'Translate', trBusy: 'Translating…', trTranslated: 'Translation', trOriginal: 'Original', trCached: 'Cached · {time}', trNotTranslated: 'Not translated', trLang: 'Target language: {lang} · follows DSH', trWarnIncomplete: 'Translation may be incomplete; click Translate again to retry', trFail: 'Translation failed: {err}', trNoModel: 'Select a translation model first', trViewOriginal: 'Currently showing original', trViewTranslated: 'Currently showing translation',
+        modeEnabled: 'Enabled', modeOndemand: 'On demand', modeDisabled: 'Disabled',
+      },
+      ja: {
+        title: 'ツール制御', lede: 'グローバルが既定値です。各プリセットはグローバルを継承し、項目ごとに上書きできます。未設定のプリセットは DSH 本来の動作を保ちます。', sepTitle: 'レベル 1 → レベル 2', global: 'グローバル',
+        globalDesc: 'すべてのプリセットの既定値', presetDesc: 'グローバルを継承、項目ごとに上書き可能', clearScope: 'このプリセットの上書きを消去', export: '設定をエクスポート', import: '設定をインポート',
+        exportTitle: '名前を付けて保存：任意の場所を選んで JSON をエクスポート（前回のフォルダを記憶）', importTitle: '開く：任意の場所のエクスポート JSON をインポート（前回のフォルダを記憶）。存在しないツール / プリセット / スキルは無視されます',
+        exporting: '保存先を選択中…', exportCanceled: 'エクスポートをキャンセルしました', exported: '{path} にエクスポートしました（グローバル {global} 件、プリセット {presets} 個）', exportFailed: 'エクスポート失敗：{err}',
+        importing: 'インポートファイルを選択中…', importCanceled: 'インポートをキャンセルしました', importFailed: 'インポート失敗：{err}', imported: 'インポート完了：{applied} 件適用、{ignored} 件無視', ignorePrefix: '（無視：{list}）',
+        statEnabled: '有効', statOndemand: 'オンデマンド', statDisabled: '無効', statSave: '推定節約 {k}k tokens / セッション',
+        hint1: 'オンデマンド項目は完全な説明のみを注入し、パラメータ schema を省略します。モデルは ', hint2: ' で schema を取得して呼び出せます。この入口は常時利用可能で、', hintEm: '三態の制御対象外', hint3: '、下のグループにも表示されません。',
+        groupCount: '{n} 件', groupNonEnabled: ' · {n} 件無効', groupAllEnabled: ' · すべて有効', groupBulkTitle: 'このグループの全項目を一括切替', groupBulkCountTitle: '現在の {label} 件数',
+        groupSys: 'DSH 組み込みツール', groupSkills: 'スキル',
+        tagOver: '上書き', tagInherit: '継承', tagRestore: '継承に戻す（このプリセットの上書きを解除）', tagSrcTitle: '出所：{src}', srcBundled: '内蔵', srcCustom: 'プリセット', srcUser: 'ユーザー', srcProject: 'プロジェクト',
+        tagNativeHidden: 'ネイティブ非表示', tagNativeHiddenTitle: 'SKILL.md が disable-model-invocation を宣言：ネイティブではモデル一覧に出ず、三態の影響を受けません',
+        rowFallback: '{tool}：オンデマンドで完全な説明を読んでから呼び出す', rowDescTitle: 'クリックで完全な説明 / カスタム注入テキストを表示（表示のみ）',
+        modalTitle: '{tool}（{scope}）', modalFullLabel: '完全な説明（読み取り専用 · オンデマンド時は全文注入、切り詰めなし）', modalFullEmpty: '（この項目の説明はありません）',
+        modalCustomLabel: 'カスタム説明（任意 · 空欄＝上の完全な説明を注入）', modalPlaceholder: '空欄なら上の本文を注入',
+        modalHint: 'オンデマンド状態のみ有効：空欄なら上の全文、入力すればそのテキストを注入。有効状態は DSH 本来の注入のままです。',
+        loading: '読み込み中…', cancel: 'キャンセル', save: '保存',
+        errNoRemote: 'クライアントに ctx.remote.settings がありません。', errWriteFailed: '書き込み失敗：{err}', errNotFound: 'tool-set の設定行が見つかりません。', errNotFoundDetail: 'tool-set の設定行が見つかりません。最後の describe 応答：{detail}',
+        trModel: '翻訳モデル', trModelTip: 'ツール説明の翻訳に使うモデルを選択', trModelNone: '未選択', trNoModels: 'モデル一覧を取得できません', trSearchModel: 'モデルを検索…', trTranslate: '翻訳', trBusy: '翻訳中…', trTranslated: '訳文', trOriginal: '原文', trCached: 'キャッシュ済み · {time}', trNotTranslated: '未翻訳', trLang: '対象言語：{lang} · DSH に追従', trWarnIncomplete: '訳文が不完全かもしれません。「翻訳」で再試行できます', trFail: '翻訳に失敗：{err}', trNoModel: '先に翻訳モデルを選択してください', trViewOriginal: '現在は原文を表示', trViewTranslated: '現在は訳文を表示',
+        modeEnabled: '有効', modeOndemand: 'オンデマンド', modeDisabled: '無効',
+      },
+      es: {
+        title: 'Control de herramientas', lede: 'Global es la configuración predeterminada; cada preajuste lo hereda y puede sobrescribir por elemento. Los preajustes sin configurar mantienen el comportamiento nativo de DSH.', sepTitle: 'Nivel 1 → Nivel 2', global: 'Global',
+        globalDesc: 'Valor predeterminado para todos los preajustes', presetDesc: 'Hereda de global; sobrescribe por elemento', clearScope: 'Borrar sobrescrituras del preajuste', export: 'Exportar configuración', import: 'Importar configuración',
+        exportTitle: 'Guardar como: elige cualquier ubicación para exportar JSON (recuerda la última carpeta)', importTitle: 'Abrir: elige un JSON exportado en cualquier ubicación (recuerda la última carpeta); las herramientas / preajustes / habilidades inexistentes se ignoran',
+        exporting: 'Esperando ubicación de guardado…', exportCanceled: 'Exportación cancelada', exported: 'Exportado a {path} (global {global}, preajustes {presets})', exportFailed: 'Error al exportar: {err}',
+        importing: 'Esperando archivo de importación…', importCanceled: 'Importación cancelada', importFailed: 'Error al importar: {err}', imported: 'Importado: {applied} aplicados, {ignored} ignorados', ignorePrefix: ' (ignorados: {list})',
+        statEnabled: 'Activado', statOndemand: 'Bajo demanda', statDisabled: 'Desactivado', statSave: 'Ahorro estimado {k}k tokens / sesión',
+        hint1: 'Los elementos bajo demanda inyectan la descripción completa y solo omiten el esquema de parámetros; el modelo lee el esquema con ', hint2: ' y ya puede llamarlo. Esta entrada está siempre disponible, ', hintEm: 'no la controla el tri-estado', hint3: ', y no aparece en los grupos de abajo.',
+        groupCount: '{n} elementos', groupNonEnabled: ' · {n} no activados', groupAllEnabled: ' · todos activados', groupBulkTitle: 'Cambiar el estado de todo el grupo a la vez', groupBulkCountTitle: 'Cantidad actual de {label}',
+        groupSys: 'Herramientas integradas de DSH', groupSkills: 'Habilidades',
+        tagOver: 'Sobrescrito', tagInherit: 'Heredado', tagRestore: 'Restaurar herencia (borrar la sobrescritura de este preajuste)', tagSrcTitle: 'Origen: {src}', srcBundled: 'incluido', srcCustom: 'preajuste', srcUser: 'usuario', srcProject: 'proyecto',
+        tagNativeHidden: 'oculto nativo', tagNativeHiddenTitle: 'SKILL.md declara disable-model-invocation: no entra en el catálogo del modelo de forma nativa; el tri-estado no le afecta',
+        rowFallback: '{tool}: lee la descripción completa bajo demanda antes de llamar', rowDescTitle: 'Clic para ver la descripción completa / texto personalizado (solo visualización)',
+        modalTitle: '{tool} ({scope})', modalFullLabel: 'Descripción completa (solo lectura · se inyecta completa bajo demanda, sin truncar)', modalFullEmpty: '(este elemento no tiene descripción)',
+        modalCustomLabel: 'Descripción personalizada (opcional · vacío = inyectar la descripción completa de arriba)', modalPlaceholder: 'Vacío = inyectar el texto de arriba',
+        modalHint: 'Solo aplica en estado bajo demanda: vacío inyecta el texto completo de arriba; si escribes, se inyecta tu texto. Los elementos activados siguen usando la inyección nativa de DSH.',
+        loading: 'Cargando…', cancel: 'Cancelar', save: 'Guardar',
+        errNoRemote: 'Al cliente le falta ctx.remote.settings.', errWriteFailed: 'Error de escritura: {err}', errNotFound: 'No se encontró la fila de ajustes de tool-set.', errNotFoundDetail: 'No se encontró la fila de ajustes de tool-set. Último describe: {detail}',
+        trModel: 'Modelo de traducción', trModelTip: 'Elige el modelo que traducirá las descripciones', trModelNone: 'Sin seleccionar', trNoModels: 'No hay modelos disponibles', trSearchModel: 'Buscar modelos…', trTranslate: 'Traducir', trBusy: 'Traduciendo…', trTranslated: 'Traducción', trOriginal: 'Original', trCached: 'En caché · {time}', trNotTranslated: 'Sin traducir', trLang: 'Idioma destino: {lang} · sigue a DSH', trWarnIncomplete: 'La traducción puede estar incompleta; pulsa Traducir para reintentar', trFail: 'Error de traducción: {err}', trNoModel: 'Selecciona primero un modelo de traducción', trViewOriginal: 'Mostrando el original', trViewTranslated: 'Mostrando la traducción',
+        modeEnabled: 'Activado', modeOndemand: 'Bajo demanda', modeDisabled: 'Desactivado',
+      },
+      fr: {
+        title: 'Contrôle des outils', lede: 'Global est la configuration par défaut ; chaque préréglage en hérite et peut la surcharger élément par élément. Les préréglages non configurés gardent le comportement natif de DSH.', sepTitle: 'Niveau 1 → Niveau 2', global: 'Global',
+        globalDesc: 'Valeur par défaut de tous les préréglages', presetDesc: 'Hérite du global, surcharge élément par élément', clearScope: 'Effacer les surcharges du préréglage', export: 'Exporter la configuration', import: 'Importer la configuration',
+        exportTitle: 'Enregistrer sous : choisissez n’importe quel emplacement pour exporter le JSON (dernier dossier mémorisé)', importTitle: 'Ouvrir : choisissez un JSON exporté où vous voulez (dernier dossier mémorisé) ; les outils / préréglages / compétences inexistants sont ignorés',
+        exporting: 'En attente de l’emplacement d’enregistrement…', exportCanceled: 'Export annulé', exported: 'Exporté vers {path} (global {global}, préréglages {presets})', exportFailed: 'Échec de l’export : {err}',
+        importing: 'En attente du fichier d’import…', importCanceled: 'Import annulé', importFailed: 'Échec de l’import : {err}', imported: 'Import terminé : {applied} appliqués, {ignored} ignorés', ignorePrefix: ' (ignorés : {list})',
+        statEnabled: 'Activé', statOndemand: 'À la demande', statDisabled: 'Désactivé', statSave: 'Économie estimée {k}k tokens / session',
+        hint1: 'Les éléments à la demande injectent la description complète et n’omettent que le schéma des paramètres ; le modèle lit le schéma via ', hint2: ' puis peut l’appeler. Cette entrée est toujours disponible, ', hintEm: 'non contrôlée par le tri-état', hint3: ', et n’apparaît pas dans les groupes ci-dessous.',
+        groupCount: '{n} éléments', groupNonEnabled: ' · {n} non activés', groupAllEnabled: ' · tous activés', groupBulkTitle: 'Changer l’état de tout le groupe d’un coup', groupBulkCountTitle: 'Nombre actuel de {label}',
+        groupSys: 'Outils intégrés DSH', groupSkills: 'Compétences',
+        tagOver: 'Surchargé', tagInherit: 'Hérité', tagRestore: 'Rétablir l’héritage (effacer la surcharge de ce préréglage)', tagSrcTitle: 'Source : {src}', srcBundled: 'intégré', srcCustom: 'préréglage', srcUser: 'utilisateur', srcProject: 'projet',
+        tagNativeHidden: 'masqué nativement', tagNativeHiddenTitle: 'SKILL.md déclare disable-model-invocation : absent du catalogue du modèle nativement ; le tri-état n’a aucun effet',
+        rowFallback: '{tool} : lire la description complète à la demande avant l’appel', rowDescTitle: 'Cliquer pour voir la description complète / le texte personnalisé (affichage seul)',
+        modalTitle: '{tool} ({scope})', modalFullLabel: 'Description complète (lecture seule · injectée en entier à la demande, sans troncature)', modalFullEmpty: '(aucune description pour cet élément)',
+        modalCustomLabel: 'Description personnalisée (facultatif · vide = injecter la description complète ci-dessus)', modalPlaceholder: 'Vide = injecter le texte ci-dessus',
+        modalHint: 'S’applique seulement à l’état à la demande : vide injecte le texte complet ci-dessus, sinon votre texte est injecté. Les éléments activés utilisent toujours l’injection native de DSH.',
+        loading: 'Chargement…', cancel: 'Annuler', save: 'Enregistrer',
+        errNoRemote: 'ctx.remote.settings manque côté client.', errWriteFailed: 'Échec d’écriture : {err}', errNotFound: 'Ligne de réglages tool-set introuvable.', errNotFoundDetail: 'Ligne de réglages tool-set introuvable. Dernier describe : {detail}',
+        trModel: 'Modèle de traduction', trModelTip: 'Choisir le modèle qui traduit les descriptions', trModelNone: 'Non sélectionné', trNoModels: 'Aucun modèle disponible', trSearchModel: 'Rechercher des modèles…', trTranslate: 'Traduire', trBusy: 'Traduction…', trTranslated: 'Traduction', trOriginal: 'Original', trCached: 'En cache · {time}', trNotTranslated: 'Non traduit', trLang: 'Langue cible : {lang} · suit DSH', trWarnIncomplete: 'La traduction peut être incomplète ; cliquez sur Traduire pour réessayer', trFail: 'Échec de la traduction : {err}', trNoModel: 'Sélectionnez d’abord un modèle de traduction', trViewOriginal: 'Affichage de l’original', trViewTranslated: 'Affichage de la traduction',
+        modeEnabled: 'Activé', modeOndemand: 'À la demande', modeDisabled: 'Désactivé',
+      },
+      de: {
+        title: 'Werkzeugsteuerung', lede: 'Global ist die Voreinstellung; jedes Preset erbt sie und kann pro Eintrag überschreiben. Nicht konfigurierte Presets behalten das native DSH-Verhalten.', sepTitle: 'Stufe 1 → Stufe 2', global: 'Global',
+        globalDesc: 'Standardwert für alle Presets', presetDesc: 'Erbt global, pro Eintrag überschreibbar', clearScope: 'Preset-Überschreibungen löschen', export: 'Konfiguration exportieren', import: 'Konfiguration importieren',
+        exportTitle: 'Speichern unter: beliebigen Ort zum Exportieren von JSON wählen (letzter Ordner wird gemerkt)', importTitle: 'Öffnen: exportierte JSON an beliebigem Ort wählen (letzter Ordner wird gemerkt); fehlende Werkzeuge / Presets / Skills werden ignoriert',
+        exporting: 'Warte auf Speicherort…', exportCanceled: 'Export abgebrochen', exported: 'Exportiert nach {path} (global {global}, Presets {presets})', exportFailed: 'Export fehlgeschlagen: {err}',
+        importing: 'Warte auf Importdatei…', importCanceled: 'Import abgebrochen', importFailed: 'Import fehlgeschlagen: {err}', imported: 'Importiert: {applied} übernommen, {ignored} ignoriert', ignorePrefix: ' (ignoriert: {list})',
+        statEnabled: 'Aktiviert', statOndemand: 'Bei Bedarf', statDisabled: 'Deaktiviert', statSave: 'Geschätzte Ersparnis {k}k Tokens / Sitzung',
+        hint1: 'Bei-Bedarf-Einträge injizieren die vollständige Beschreibung und lassen nur das Parameter-Schema weg; das Modell liest das Schema über ', hint2: ' und kann es dann aufrufen. Dieser Einstieg ist immer verfügbar, ', hintEm: 'nicht von der Dreizustandssteuerung betroffen', hint3: ', und erscheint nicht in den Gruppen unten.',
+        groupCount: '{n} Einträge', groupNonEnabled: ' · {n} nicht aktiviert', groupAllEnabled: ' · alle aktiviert', groupBulkTitle: 'Alle Einträge der Gruppe auf einmal umschalten', groupBulkCountTitle: 'Aktuelle Anzahl {label}',
+        groupSys: 'DSH-integrierte Werkzeuge', groupSkills: 'Skills',
+        tagOver: 'Überschrieben', tagInherit: 'Geerbt', tagRestore: 'Vererbung wiederherstellen (Überschreibung dieses Presets löschen)', tagSrcTitle: 'Quelle: {src}', srcBundled: 'integriert', srcCustom: 'Preset', srcUser: 'Benutzer', srcProject: 'Projekt',
+        tagNativeHidden: 'nativ verborgen', tagNativeHiddenTitle: 'SKILL.md deklariert disable-model-invocation: nativ nicht im Modellkatalog; die Dreizustandssteuerung hat keine Wirkung',
+        rowFallback: '{tool}: vollständige Beschreibung bei Bedarf lesen, dann aufrufen', rowDescTitle: 'Klicken für vollständige Beschreibung / benutzerdefinierten Text (nur Anzeige)',
+        modalTitle: '{tool} ({scope})', modalFullLabel: 'Vollständige Beschreibung (schreibgeschützt · bei Bedarf vollständig injiziert, nicht gekürzt)', modalFullEmpty: '(keine Beschreibung für diesen Eintrag)',
+        modalCustomLabel: 'Benutzerdefinierte Beschreibung (optional · leer = vollständige Beschreibung oben injizieren)', modalPlaceholder: 'Leer = Text oben injizieren',
+        modalHint: 'Gilt nur im Bei-Bedarf-Zustand: leer injiziert den Volltext oben, sonst wird Ihr Text injiziert. Aktivierte Einträge nutzen weiterhin die native DSH-Injektion.',
+        loading: 'Wird geladen…', cancel: 'Abbrechen', save: 'Speichern',
+        errNoRemote: 'Client fehlt ctx.remote.settings.', errWriteFailed: 'Schreiben fehlgeschlagen: {err}', errNotFound: 'tool-set-Einstellungszeile nicht gefunden.', errNotFoundDetail: 'tool-set-Einstellungszeile nicht gefunden. Letztes describe: {detail}',
+        trModel: 'Übersetzungsmodell', trModelTip: 'Modell wählen, das Werkzeugbeschreibungen übersetzt', trModelNone: 'Nicht ausgewählt', trNoModels: 'Keine Modelle verfügbar', trSearchModel: 'Modelle suchen…', trTranslate: 'Übersetzen', trBusy: 'Übersetze…', trTranslated: 'Übersetzung', trOriginal: 'Original', trCached: 'Zwischengespeichert · {time}', trNotTranslated: 'Nicht übersetzt', trLang: 'Zielsprache: {lang} · folgt DSH', trWarnIncomplete: 'Die Übersetzung ist möglicherweise unvollständig; erneut auf Übersetzen klicken', trFail: 'Übersetzung fehlgeschlagen: {err}', trNoModel: 'Zuerst ein Übersetzungsmodell wählen', trViewOriginal: 'Aktuell Original', trViewTranslated: 'Aktuell Übersetzung',
+        modeEnabled: 'Aktiviert', modeOndemand: 'Bei Bedarf', modeDisabled: 'Deaktiviert',
+      },
+      ru: {
+        title: 'Управление инструментами', lede: 'Глобальные настройки — по умолчанию; каждый пресет наследует их и может переопределять по элементу. Ненастроенные пресеты сохраняют нативное поведение DSH.', sepTitle: 'Уровень 1 → Уровень 2', global: 'Глобально',
+        globalDesc: 'Значение по умолчанию для всех пресетов', presetDesc: 'Наследует глобальные, переопределяется по элементу', clearScope: 'Очистить переопределения пресета', export: 'Экспорт конфигурации', import: 'Импорт конфигурации',
+        exportTitle: 'Сохранить как: выбрать любое место для экспорта JSON (последняя папка запоминается)', importTitle: 'Открыть: выбрать экспортированный JSON в любом месте (последняя папка запоминается); отсутствующие инструменты / пресеты / навыки игнорируются',
+        exporting: 'Ожидание места сохранения…', exportCanceled: 'Экспорт отменён', exported: 'Экспортировано в {path} (глобально {global}, пресетов {presets})', exportFailed: 'Ошибка экспорта: {err}',
+        importing: 'Ожидание файла импорта…', importCanceled: 'Импорт отменён', importFailed: 'Ошибка импорта: {err}', imported: 'Импорт завершён: применено {applied}, пропущено {ignored}', ignorePrefix: ' (пропущено: {list})',
+        statEnabled: 'Включено', statOndemand: 'По требованию', statDisabled: 'Отключено', statSave: 'Оценка экономии {k}k tokens / сессия',
+        hint1: 'Элементы «по требованию» внедряют полное описание и опускают только схему параметров; модель читает схему через ', hint2: ' и затем может вызывать. Эта точка входа доступна всегда, ', hintEm: 'не управляется трёхсостоянием', hint3: ', и не отображается в группах ниже.',
+        groupCount: '{n} элем.', groupNonEnabled: ' · {n} не включено', groupAllEnabled: ' · все включены', groupBulkTitle: 'Переключить все элементы группы сразу', groupBulkCountTitle: 'Текущее количество «{label}»',
+        groupSys: 'Встроенные инструменты DSH', groupSkills: 'Навыки',
+        tagOver: 'Переопределено', tagInherit: 'Унаследовано', tagRestore: 'Вернуть наследование (снять переопределение пресета)', tagSrcTitle: 'Источник: {src}', srcBundled: 'встроено', srcCustom: 'пресет', srcUser: 'пользователь', srcProject: 'проект',
+        tagNativeHidden: 'скрыто нативно', tagNativeHiddenTitle: 'SKILL.md объявляет disable-model-invocation: нативно не попадает в каталог модели; трёхсостояние на него не влияет',
+        rowFallback: '{tool}: прочитать полное описание по требованию, затем вызвать', rowDescTitle: 'Нажмите, чтобы увидеть полное описание / свой текст (только просмотр)',
+        modalTitle: '{tool} ({scope})', modalFullLabel: 'Полное описание (только чтение · при «по требованию» внедряется целиком, без обрезки)', modalFullEmpty: '(описание для этого элемента не указано)',
+        modalCustomLabel: 'Своё описание (необязательно · пусто = внедрять полное описание выше)', modalPlaceholder: 'Пусто = внедрять текст выше',
+        modalHint: 'Действует только для «по требованию»: пусто — внедряется полный текст выше, иначе — ваш текст. Включённые элементы по-прежнему используют нативное внедрение DSH.',
+        loading: 'Загрузка…', cancel: 'Отмена', save: 'Сохранить',
+        errNoRemote: 'У клиента нет ctx.remote.settings.', errWriteFailed: 'Ошибка записи: {err}', errNotFound: 'Строка настроек tool-set не найдена.', errNotFoundDetail: 'Строка настроек tool-set не найдена. Последний describe: {detail}',
+        trModel: 'Модель перевода', trModelTip: 'Выберите модель для перевода описаний', trModelNone: 'Не выбрана', trNoModels: 'Модели недоступны', trSearchModel: 'Поиск моделей…', trTranslate: 'Перевести', trBusy: 'Перевод…', trTranslated: 'Перевод', trOriginal: 'Оригинал', trCached: 'В кэше · {time}', trNotTranslated: 'Не переведено', trLang: 'Целевой язык: {lang} · как в DSH', trWarnIncomplete: 'Перевод может быть неполным; нажмите «Перевести» ещё раз', trFail: 'Ошибка перевода: {err}', trNoModel: 'Сначала выберите модель перевода', trViewOriginal: 'Сейчас показан оригинал', trViewTranslated: 'Сейчас показан перевод',
+        modeEnabled: 'Включено', modeOndemand: 'По требованию', modeDisabled: 'Отключено',
+      },
+      pt: {
+        title: 'Controle de ferramentas', lede: 'Global é o padrão; cada predefinição herda e pode sobrescrever por item. Predefinições não configuradas mantêm o comportamento nativo do DSH.', sepTitle: 'Nível 1 → Nível 2', global: 'Global',
+        globalDesc: 'Valor padrão de todas as predefinições', presetDesc: 'Herda o global; sobrescreve por item', clearScope: 'Limpar sobrescritas da predefinição', export: 'Exportar configuração', import: 'Importar configuração',
+        exportTitle: 'Salvar como: escolha qualquer local para exportar JSON (última pasta lembrada)', importTitle: 'Abrir: escolha um JSON exportado em qualquer local (última pasta lembrada); ferramentas / predefinições / habilidades inexistentes são ignoradas',
+        exporting: 'Aguardando local de salvamento…', exportCanceled: 'Exportação cancelada', exported: 'Exportado para {path} (global {global}, predefinições {presets})', exportFailed: 'Falha ao exportar: {err}',
+        importing: 'Aguardando arquivo de importação…', importCanceled: 'Importação cancelada', importFailed: 'Falha ao importar: {err}', imported: 'Importado: {applied} aplicados, {ignored} ignorados', ignorePrefix: ' (ignorados: {list})',
+        statEnabled: 'Ativado', statOndemand: 'Sob demanda', statDisabled: 'Desativado', statSave: 'Economia estimada {k}k tokens / sessão',
+        hint1: 'Itens sob demanda injetam a descrição completa e omitem apenas o esquema de parâmetros; o modelo lê o esquema via ', hint2: ' e então pode chamar. Esta entrada está sempre disponível, ', hintEm: 'não controlada pelo tri-estado', hint3: ', e não aparece nos grupos abaixo.',
+        groupCount: '{n} itens', groupNonEnabled: ' · {n} não ativados', groupAllEnabled: ' · todos ativados', groupBulkTitle: 'Alterar o estado de todo o grupo de uma vez', groupBulkCountTitle: 'Quantidade atual de {label}',
+        groupSys: 'Ferramentas integradas do DSH', groupSkills: 'Habilidades',
+        tagOver: 'Sobrescrito', tagInherit: 'Herdado', tagRestore: 'Restaurar herança (limpar a sobrescrita desta predefinição)', tagSrcTitle: 'Origem: {src}', srcBundled: 'integrado', srcCustom: 'predefinição', srcUser: 'usuário', srcProject: 'projeto',
+        tagNativeHidden: 'oculto nativo', tagNativeHiddenTitle: 'SKILL.md declara disable-model-invocation: não entra no catálogo do modelo nativamente; o tri-estado não o afeta',
+        rowFallback: '{tool}: ler a descrição completa sob demanda antes de chamar', rowDescTitle: 'Clique para ver a descrição completa / texto personalizado (apenas exibição)',
+        modalTitle: '{tool} ({scope})', modalFullLabel: 'Descrição completa (somente leitura · injetada por inteiro sob demanda, sem truncar)', modalFullEmpty: '(este item não tem descrição)',
+        modalCustomLabel: 'Descrição personalizada (opcional · vazio = injetar a descrição completa acima)', modalPlaceholder: 'Vazio = injetar o texto acima',
+        modalHint: 'Só se aplica ao estado sob demanda: vazio injeta o texto completo acima; se preencher, injeta o seu texto. Itens ativados continuam usando a injeção nativa do DSH.',
+        loading: 'Carregando…', cancel: 'Cancelar', save: 'Salvar',
+        errNoRemote: 'O cliente não tem ctx.remote.settings.', errWriteFailed: 'Falha ao gravar: {err}', errNotFound: 'Linha de configurações do tool-set não encontrada.', errNotFoundDetail: 'Linha de configurações do tool-set não encontrada. Último describe: {detail}',
+        trModel: 'Modelo de tradução', trModelTip: 'Escolha o modelo que traduz as descrições', trModelNone: 'Não selecionado', trNoModels: 'Nenhum modelo disponível', trSearchModel: 'Pesquisar modelos…', trTranslate: 'Traduzir', trBusy: 'Traduzindo…', trTranslated: 'Tradução', trOriginal: 'Original', trCached: 'Em cache · {time}', trNotTranslated: 'Não traduzido', trLang: 'Idioma de destino: {lang} · segue o DSH', trWarnIncomplete: 'A tradução pode estar incompleta; clique em Traduzir para tentar novamente', trFail: 'Falha na tradução: {err}', trNoModel: 'Selecione primeiro um modelo de tradução', trViewOriginal: 'Mostrando o original', trViewTranslated: 'Mostrando a tradução',
+        modeEnabled: 'Ativado', modeOndemand: 'Sob demanda', modeDisabled: 'Desativado',
+      },
+    };
+    const HOST_LANG = () => { try { return String((document.documentElement && document.documentElement.getAttribute('lang')) || '').toLowerCase(); } catch (e) { return ''; } };
+    const pickLocale = (tag) => {
+      const x = String(tag || '').toLowerCase().replace(/_/g, '-');
+      if (I18N[x]) return x;
+      const base = x.split('-')[0];
+      if (base === 'zh') return 'zh';
+      return I18N[base] ? base : 'en';
+    };
+    let curLang = pickLocale(HOST_LANG());
+    const langSubs = new Set();
+    const refreshLang = () => {
+      const next = pickLocale(HOST_LANG());
+      if (next === curLang) return;
+      curLang = next;
+      for (const fn of langSubs) { try { fn(); } catch (e) { /* ignore */ } }
+    };
+    if (typeof MutationObserver !== 'undefined') {
+      try { new MutationObserver(refreshLang).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); } catch (e) { /* ignore */ }
+    }
+    let dshT = null;
+    const tr = (key, vars) => {
+      if (dshT) { try { const s = dshT(key, vars || {}); if (s !== key) return s; } catch (e) { /* fall back */ } }
+      let s = (I18N[curLang] && I18N[curLang][key]) || I18N.en[key] || I18N.zh[key] || key;
+      if (vars) for (const k in vars) s = s.split('{' + k + '}').join(String(vars[k]));
+      return s;
+    };
     const MODES = ['enabled', 'ondemand', 'disabled'];
-    const MODE_LABEL = { enabled: '启用', ondemand: '按需', disabled: '禁用' };
+    const modeLabel = (m) => tr(m === 'enabled' ? 'modeEnabled' : m === 'ondemand' ? 'modeOndemand' : 'modeDisabled');
+    const srcLabel = (s) => {
+      if (s === 'bundled') return tr('srcBundled');
+      if (s === 'custom') return tr('srcCustom');
+      if (s === 'user-dsh' || s === 'user-agents') return tr('srcUser');
+      if (s === 'project-dsh' || s === 'project-agents') return tr('srcProject');
+      return s;
+    };
 
     function ToolControlPanel() {
       const [row, setRow] = useState(null);
@@ -90,11 +332,105 @@ window.__ModuleLoader__.load({
       const [scope, setScope] = useState('global');
       const [expanded, setExpanded] = useState(() => new Set());
       const [editing, setEditing] = useState(null); // {tool, value, full} | null
+      // ---- 说明翻译（只服务面板展示，不参与系统提示词注入） ----
+      const [models, setModels] = useState([]);
+      const [modelsDefault, setModelsDefault] = useState(null);
+      const [trModel, setTrModel] = useState(() => { try { return JSON.parse(localStorage.getItem('dsh-tool-set:tr-model') || 'null') || null; } catch (e) { return null; } });
+      const [modelMenuOpen, setModelMenuOpen] = useState(false);
+      const [modelQuery, setModelQuery] = useState('');
+      const [trans, setTrans] = useState({ has: false, text: '', at: '', view: 'orig', busy: false, warning: '' });
+      const activeLang = () => {
+        try {
+          const loc = CLIENT_CTX && CLIENT_CTX.locale;
+          const snap = loc && typeof loc.getSnapshot === 'function' ? loc.getSnapshot() : null;
+          const a = String((snap && snap.active) || curLang || 'zh').toLowerCase().replace(/_/g, '-');
+          return a.split('-')[0] === 'zh' ? 'zh' : a.split('-')[0];
+        } catch (e) { return 'zh'; }
+      };
+      const LANG_LABEL = { zh: '中文', en: 'English', ja: '日本語', es: 'Español', fr: 'Français', de: 'Deutsch', ru: 'Русский', pt: 'Português' };
+      const fmtAt = (at) => { try { const d = new Date(at); if (isNaN(d.getTime())) return ''; return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); } catch (e) { return ''; } };
+      const loadModels = useCallback(async () => {
+        try {
+          const res = await fetch('/tool-set/models', { cache: 'no-store' });
+          const j = await res.json();
+          if (j && j.ok && Array.isArray(j.groups)) {
+            setModels(j.groups);
+            setModelsDefault(j && j.default && j.default.provider ? j.default : null);
+          }
+        } catch (e) { /* ignore */ }
+      }, []);
+      const pickModel = (g, m) => {
+        const v = { provider: g.id, id: m.id, name: m.name };
+        setTrModel(v);
+        try { localStorage.setItem('dsh-tool-set:tr-model', JSON.stringify(v)); } catch (e) { /* ignore */ }
+        setModelMenuOpen(false);
+      };
+      useEffect(() => { loadModels(); }, [loadModels]);
+      useEffect(() => {
+        if (trModel || !models.length) return;
+        if (modelsDefault) {
+          for (const g of models) {
+            if (g.id !== modelsDefault.provider) continue;
+            const hit = (g.models || []).find((m) => m.id === modelsDefault.model);
+            if (hit) { pickModel(g, hit); return; }
+          }
+        }
+        for (const g of models) if (g.models && g.models.length) { pickModel(g, g.models[0]); return; }
+      }, [models, modelsDefault, trModel]);
+      useEffect(() => {
+        if (!modelMenuOpen) return undefined;
+        const close = () => setModelMenuOpen(false);
+        document.addEventListener('click', close);
+        return () => document.removeEventListener('click', close);
+      }, [modelMenuOpen]);
+      useEffect(() => {
+        if (!editing) { setTrans({ has: false, text: '', at: '', view: 'orig', busy: false, warning: '' }); return undefined; }
+        let alive = true;
+        setTrans({ has: false, text: '', at: '', view: 'orig', busy: false, warning: '' });
+        fetch('/tool-set/translate', {
+          method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ meta: true, tool: editing.tool, lang: activeLang(), text: editing.full || '' }),
+        }).then((r) => r.json()).then((j) => {
+          if (!alive || !j || !j.ok || !j.cached) return;
+          setTrans({ has: true, text: j.text, at: j.at, view: 'orig', busy: false, warning: j.incomplete ? 'incomplete' : '' });
+        }).catch(() => {});
+        return () => { alive = false; };
+      }, [editing && editing.tool]);
+      const toggleTrans = () => { if (!trans.has || trans.busy) return; setTrans((s) => ({ ...s, view: s.view === 'orig' ? 'trans' : 'orig' })); };
+      const doTranslate = async () => {
+        if (!editing || trans.busy) return;
+        if (!trModel) { setNotice(tr('trNoModel')); return; }
+        setTrans((s) => ({ ...s, busy: true, warning: '' }));
+        try {
+          const res = await fetch('/tool-set/translate', {
+            method: 'POST', headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ provider: trModel.provider, model: trModel.id, lang: activeLang(), tool: editing.tool, text: editing.full || '', force: true }),
+          });
+          const j = await res.json();
+          if (!j || !j.ok) { setTrans((s) => ({ ...s, busy: false })); setNotice(tr('trFail', { err: String((j && j.error) || res.status) })); return; }
+          setTrans({ has: true, text: j.text, at: j.at, view: 'trans', busy: false, warning: j.incomplete ? 'incomplete' : '' });
+        } catch (e) {
+          setTrans((s) => ({ ...s, busy: false }));
+          setNotice(tr('trFail', { err: String((e && e.message) || e) }));
+        }
+      };
       const [notice, setNotice] = useState(''); // 导入结果等一次性提示
+      const [, setLangTick] = useState(0);
+      useEffect(() => {
+        const bump = () => setLangTick((x) => x + 1);
+        langSubs.add(bump);
+        refreshLang();
+        let un = null;
+        try {
+          const loc = CLIENT_CTX && CLIENT_CTX.locale;
+          if (loc && typeof loc.subscribe === 'function') un = loc.subscribe(bump);
+        } catch (e) { /* ignore */ }
+        return () => { langSubs.delete(bump); try { if (typeof un === 'function') un(); } catch (e) { /* ignore */ } };
+      }, []);
 
       const load = useCallback(async () => {
         const r = CLIENT_CTX && CLIENT_CTX.remote;
-        if (!r || !r.settings) { setErr('客户端缺少 ctx.remote.settings。'); setRow(null); return; }
+        if (!r || !r.settings) { setErr(tr('errNoRemote')); setRow(null); return; }
         let last = null;
         for (let attempt = 0; attempt < 3; attempt++) {
           try {
@@ -129,18 +465,13 @@ window.__ModuleLoader__.load({
               return;
             }
             if (rows.length) {
-              setErr(
-                '未找到 tool-set 设置行。rows.length=' + rows.length +
-                '；raw 类型=' + typeof raw + ' keys=' + Object.keys(raw || {}).join(',') +
-                '；首行=' + JSON.stringify(rows[0]).slice(0, 220) +
-                '；raw 头部=' + JSON.stringify(raw).slice(0, 300),
-              );
+              setErr(tr('errNotFound') + ' rows=' + rows.length + ' keys=' + Object.keys(raw || {}).join(',') + ' first=' + JSON.stringify(rows[0]).slice(0, 220));
               setRow(null); return;
             }
           } catch (e) { last = { thrown: String(e && e.message || e) }; }
           await new Promise((res) => setTimeout(res, 900));
         }
-        setErr('未找到 tool-set 设置行。最后一次 describe 返回：' + JSON.stringify(last).slice(0, 400));
+        setErr(tr('errNotFoundDetail', { detail: JSON.stringify(last).slice(0, 400) }));
         setRow(null);
       }, []);
 
@@ -195,9 +526,9 @@ window.__ModuleLoader__.load({
         if (!r || !row) return;
         try {
           const res = await r.settings.update(row.ns, patch, row.revision);
-          if (res && res.ok === false) setErr('写入失败：' + String(res.error && res.error.message || ''));
+          if (res && res.ok === false) setErr(tr('errWriteFailed', { err: String(res.error && res.error.message || '') }));
           await load();
-        } catch (e) { setErr('写入失败：' + String(e && e.message || e)); }
+        } catch (e) { setErr(tr('errWriteFailed', { err: String(e && e.message || e) })); }
       }, [row]);
 
 
@@ -233,65 +564,65 @@ window.__ModuleLoader__.load({
 
       // 导出/导入都走 Host 的 HTTP 路由：导出由 Host 落盘（Electron 里 a[download] 不一定可用），
       // 导入由 Host 按当前宇宙过滤，缺的工具/预设/技能自动忽略。
+      // 导出：弹原生「另存为」，用户可选任意磁盘位置；Host 记住上次目录。
       const exportCfg = async () => {
         try {
-          const res = await fetch('/tool-set/export', { method: 'POST' });
+          setNotice(tr('exporting'));
+          const res = await fetch('/tool-set/pick-export', { method: 'POST' });
           const j = await res.json();
-          if (j && j.ok) setNotice('已导出到 ' + j.path + '（全局 ' + j.global + ' 项，预设 ' + j.presets + ' 个）');
-          else setNotice('导出失败：' + String((j && j.error) || res.status));
-        } catch (e) { setNotice('导出失败：' + String((e && e.message) || e)); }
+          if (j && j.canceled) { setNotice(tr('exportCanceled')); return; }
+          if (j && j.ok) setNotice(tr('exported', { path: j.path, global: j.global, presets: j.presets }));
+          else setNotice(tr('exportFailed', { err: String((j && j.error) || res.status) }));
+        } catch (e) { setNotice(tr('exportFailed', { err: String((e && e.message) || e) })); }
       };
 
-      // 导入：优先用剪贴板里的导出 JSON；没有就让 Host 去 Downloads 找最新一份（Electron 里 file input 不一定能弹框）。
+      // 导入：弹原生「打开」，用户可选任意位置的导出 JSON；Host 记住上次目录。
       const importCfg = async () => {
         try {
-          let text = '';
-          try { text = await navigator.clipboard.readText(); } catch { text = ''; }
-          const looksJson = text && text.trim().startsWith('{') && text.includes('states');
-          const body = looksJson ? text : JSON.stringify({ __latest: true });
-          const res = await fetch('/tool-set/import', { method: 'POST', headers: { 'content-type': 'application/json' }, body });
+          setNotice(tr('importing'));
+          const res = await fetch('/tool-set/pick-import', { method: 'POST' });
           const j = await res.json();
-          if (!j || !j.ok) { setNotice('导入失败：' + String((j && j.error) || res.status)); return; }
+          if (j && j.canceled) { setNotice(tr('importCanceled')); return; }
+          if (!j || !j.ok) { setNotice(tr('importFailed', { err: String((j && j.error) || res.status) })); return; }
           await write({ statesJson: j.statesJson, summariesJson: j.summariesJson });
           const ig = (j.ignored && j.ignored.length) || 0;
-          const tail = ig ? '（忽略：' + j.ignored.slice(0, 6).join('、') + (ig > 6 ? '…' : '') + '）' : '';
-          setNotice('导入完成：应用 ' + j.applied + ' 项，忽略 ' + ig + ' 项' + tail);
-        } catch (e) { setNotice('导入失败：' + String((e && e.message) || e)); }
+          const tail = ig ? tr('ignorePrefix', { list: j.ignored.slice(0, 6).join(', ') + (ig > 6 ? '…' : '') }) : '';
+          setNotice(tr('imported', { applied: j.applied, ignored: ig }) + tail);
+        } catch (e) { setNotice(tr('importFailed', { err: String((e && e.message) || e) })); }
       };
 
-      const seg = (tool, mini) => h('span', { className: 'seg', key: tool },
+      const seg = (tool, mini) => h('span', { className: 'seg segm', key: tool },
         MODES.map((m) => h('button', {
-          key: m, className: modeOf(tool) === m ? 'on-' + m : '', title: MODE_LABEL[m],
+          key: m, className: modeOf(tool) === m ? 'on-' + m : '', title: modeLabel(m),
           onClick: (e) => { e.stopPropagation(); setMode(tool, m); },
-        }, mini ? '' : MODE_LABEL[m])));
+        }, mini ? '' : modeLabel(m))));
 
       const rowEl = (g, it) => {
         const tool = it.full || it.name;
         const m = modeOf(tool);
-        const sum = summaries[tool] || it.summary || tool + '：按需读取完整说明后调用';
+        const sum = summaries[tool] || it.summary || tr('rowFallback', { tool });
         const ov = isOverride(tool);
         const tag = scope !== 'global'
-          ? h('span', { className: 'tag ' + (ov ? 'override' : 'inherit') }, ov ? '覆盖' : '继承')
+          ? h('span', { className: 'tag ' + (ov ? 'override' : 'inherit') }, ov ? tr('tagOver') : tr('tagInherit'))
           : null;
         const srcTag = it.src
-          ? h('span', { className: 'tag', title: '来源：' + it.src },
-            ({ bundled: '内置', custom: '预设', 'user-dsh': '用户', 'user-agents': '用户', 'project-dsh': '项目', 'project-agents': '项目' })[it.src] || it.src)
+          ? h('span', { className: 'tag', title: tr('tagSrcTitle', { src: it.src }) }, srcLabel(it.src))
           : null;
         const nativeTag = it.modelInvocable === false
-          ? h('span', { className: 'tag', title: 'SKILL.md 声明了 disable-model-invocation：原生就不进模型目录，三态对它没有实际影响' }, '原生隐藏')
+          ? h('span', { className: 'tag', title: tr('tagNativeHiddenTitle') }, tr('tagNativeHidden'))
           : null;
         return h('div', { className: 'row', key: tool + '-row' },
           h('span', { className: 'tname' }, it.name),
           h('span', {
             className: 'tdesc' + (m === 'ondemand' ? '' : ' dimmed'),
-            title: '单击查看完整说明 / 自定义注入文本（此行仅展示）',
+            title: tr('rowDescTitle'),
             onClick: () => setEditing({ tool, value: summaries[tool] || '', full: it.description || '' }),
           }, sum),
           srcTag,
           nativeTag,
           tag,
-          h('span', { style: { flex: 'none', display: 'flex', gap: '10px', alignItems: 'center' } },
-            ov && scope !== 'global' ? h('button', { className: 'linkbtn', onClick: () => restore(tool) }, '恢复继承') : null,
+          h('span', { className: 'row-ops' },
+            ov && scope !== 'global' ? h('button', { className: 'linkbtn', title: tr('tagRestore'), style: { fontSize: '13px', lineHeight: 1, padding: '0 2px' }, onClick: () => restore(tool) }, '↺') : null,
             seg(tool)),
         );
       };
@@ -304,16 +635,17 @@ window.__ModuleLoader__.load({
         for (const it of items) counts[modeOf(it.full || it.name)] += 1;
         const non = counts.ondemand + counts.disabled;
         const uni = items.every((it) => modeOf(it.full || it.name) === modeOf(items[0].full || items[0].name)) ? modeOf(items[0].full || items[0].name) : null;
+        const glabel = g.id === 'sys' ? tr('groupSys') : g.id === 'skills' ? tr('groupSkills') : g.label;
         return h('div', { className: 'group' + (open ? ' open' : ''), key: g.id },
           h('div', { className: 'group-head', role: 'button', tabIndex: 0, onClick: () => setExpanded((s) => { const n = new Set(s); if (n.has(g.id)) n.delete(g.id); else n.add(g.id); return n; }) },
             h('span', { className: 'chev' }, '▶'),
-            h('span', { className: 'gl' }, g.label),
-            h('span', { className: 'cnt' }, `${items.length} 项${non ? ` · ${non} 项非启用` : ' · 全部启用'}`),
+            h('span', { className: 'gl' }, glabel),
+            h('span', { className: 'cnt' }, tr('groupCount', { n: items.length }) + (non ? tr('groupNonEnabled', { n: non }) : tr('groupAllEnabled'))),
             h('span', { className: 'sp' }),
-            h('span', { className: 'seg', title: '一键切换该类下所有工具的状态' },
+            h('span', { className: 'seg', title: tr('groupBulkTitle') },
               MODES.map((m) => h('button', { key: m, className: uni === m ? 'on-' + m : '', onClick: (e) => { e.stopPropagation(); bulk(g, m); } },
-                MODE_LABEL[m],
-                h('span', { className: 'n', title: `当前 ${MODE_LABEL[m]} 的数量` }, String(counts[m])))),
+                modeLabel(m),
+                h('span', { className: 'n', title: tr('groupBulkCountTitle', { label: modeLabel(m) }) }, String(counts[m])))),
             ),
           ),
           open ? h('div', { className: 'group-body' }, items.map((it) => rowEl(g, it))) : null,
@@ -322,47 +654,73 @@ window.__ModuleLoader__.load({
 
       const content = () => {
         if (err) return h('div', { className: 'err' }, err);
-        if (!row) return h('div', { className: 'cnt' }, '加载中…');
+        if (!row) return h('div', { className: 'cnt' }, tr('loading'));
         const tabs = ['global'].concat(presets.map((p) => p.id));
         return h(React.Fragment, null,
-          h('p', { className: 'lede' }, '全局为默认配置；每个预设继承全局，并可单独覆盖。未配置的预设保持 DSH 自带行为。'),
+          h('p', { className: 'lede' }, tr('lede')),
           h('div', { className: 'tabs' },
             tabs.map((p, i) => h(React.Fragment, { key: p },
-              i === 1 ? h('span', { className: 'tab-sep', title: '一级 → 二级' }, '》') : null,
+              i === 1 ? h('span', { className: 'tab-sep', title: tr('sepTitle') }, '》') : null,
               h('button', { className: scope === p ? 'on' : '', onClick: () => setScope(p) },
-                p === 'global' ? '全局' : p,
+                p === 'global' ? tr('global') : p,
                 p !== 'global' && overrideCount(p) ? h('span', { className: 'ov' }, String(overrideCount(p))) : null),
             )),
           ),
           h('div', { className: 'card' },
             h('div', { className: 'scope-head' },
-              h('span', null, h('b', { className: scope === 'global' ? '' : 'l2' }, scope === 'global' ? '全局' : scope), scope === 'global' ? ' 所有预设的默认值' : ' 继承全局，可逐格覆盖'),
-              scope !== 'global' && overrideCount(scope) ? h('button', { className: 'linkbtn', onClick: clearScope }, '清空本预设覆盖') : null,
+              h('span', null, h('b', { className: scope === 'global' ? '' : 'l2' }, scope === 'global' ? tr('global') : scope), scope === 'global' ? ' ' + tr('globalDesc') : ' ' + tr('presetDesc')),
+              scope !== 'global' && overrideCount(scope) ? h('button', { className: 'linkbtn', onClick: clearScope }, tr('clearScope')) : null,
               h('span', { className: 'io' },
                 notice ? h('span', { className: 'iomsg', title: notice, onClick: () => setNotice('') }, notice.length > 46 ? notice.slice(0, 46) + '…' : notice) : null,
-                h('button', { className: 'iobtn', onClick: exportCfg, title: '把当前三态与自定义说明导出为 JSON 文件' }, '导出配置'),
-                h('button', { className: 'iobtn', onClick: importCfg, title: '导入导出的 JSON：优先读剪贴板，否则读 Downloads 里最新一份；当前不存在的工具 / 预设 / 技能会被忽略' }, '导入配置'),
+                h('span', { className: 'mw' },
+                  h('button', {
+                    className: 'mchip',
+                    title: tr('trModelTip'),
+                    onClick: (e) => { e.stopPropagation(); setModelMenuOpen((v) => !v); if (!modelMenuOpen) loadModels(); },
+                  },
+                    h('span', { className: 'mcl' }, tr('trModel')),
+                    h('span', { className: 'mname' }, trModel ? trModel.name : tr('trModelNone')),
+                    h('span', { className: 'caret' }, '▾')),
+                  modelMenuOpen ? h('div', { className: 'mmenu', onClick: (e) => e.stopPropagation() },
+                    h('input', { className: 'msearch', placeholder: tr('trSearchModel'), value: modelQuery, onChange: (e) => setModelQuery(e.target.value) }),
+                    models.map((g) => {
+                      const q = modelQuery.trim().toLowerCase();
+                      const list = (g.models || []).filter((m) => !q || String(m.name).toLowerCase().includes(q));
+                      if (!list.length) return null;
+                      return h(React.Fragment, { key: 'mg-' + g.id },
+                        h('div', { className: 'mg' }, g.label),
+                        list.map((m) => h('button', {
+                          key: g.id + '/' + m.id,
+                          className: 'mi' + (trModel && trModel.provider === g.id && trModel.id === m.id ? ' on' : ''),
+                          onClick: () => pickModel(g, m),
+                        },
+                          h('span', null, m.name),
+                          trModel && trModel.provider === g.id && trModel.id === m.id ? h('span', { className: 'mk' }, '✓') : null)));
+                    }),
+                    !models.length ? h('div', { className: 'mempty' }, tr('trNoModels')) : null) : null),
+                h('button', { className: 'iobtn', onClick: exportCfg, title: tr('exportTitle') }, tr('export')),
+                h('button', { className: 'iobtn', onClick: importCfg, title: tr('importTitle') }, tr('import')),
               ),
             ),
             h('div', { className: 'stats' },
-              h('span', null, h('b', { className: 'g' }, String(stats.en)), ' 启用'),
-              h('span', null, h('b', { className: 'b' }, String(stats.od)), ' 按需'),
-              h('span', null, h('b', { className: 'r' }, String(stats.dis)), ' 禁用'),
+              h('span', null, h('b', { className: 'g' }, String(stats.en)), ' ' + tr('statEnabled')),
+              h('span', null, h('b', { className: 'b' }, String(stats.od)), ' ' + tr('statOndemand')),
+              h('span', null, h('b', { className: 'r' }, String(stats.dis)), ' ' + tr('statDisabled')),
               h('span', { className: 'sbar' },
                 h('i', { className: 'sg', style: { width: (stats.enT / Math.max(1, stats.base) * 100) + '%' } }),
                 h('i', { className: 'sb', style: { width: (stats.odT / Math.max(1, stats.base) * 100) + '%' } }),
                 h('i', { className: 'sr', style: { width: (stats.disT / Math.max(1, stats.base) * 100) + '%' } }),
               ),
-              h('span', { className: 'save' }, `预估节省 ${(stats.save / 1000).toFixed(1)}k tokens / 会话`),
+              h('span', { className: 'save' }, tr('statSave', { k: (stats.save / 1000).toFixed(1) })),
             ),
             h('div', { className: 'tc-hint' },
               h('span', { className: 'hi' }, 'ⓘ'),
               h('span', null,
-                '按需项注入完整说明、只省掉参数 schema；模型调入口工具 ',
+                tr('hint1'),
                 h('span', { className: 'k' }, 'tool_info(name)'),
-                ' 取 schema 后即可调用。该入口常驻、',
-                h('em', null, '不受三态控制'),
-                '，也不在下方分组中。'),
+                tr('hint2'),
+                h('em', null, tr('hintEm')),
+                tr('hint3')),
             ),
             (universe.groups || []).map(groupEl),
           ),
@@ -372,21 +730,42 @@ window.__ModuleLoader__.load({
       const modalEl = editing ? h('div', { className: 'tc tcpop', onClick: (e) => { if (e.target === e.currentTarget) setEditing(null); } },
         h('div', { className: 'tcpop-box', onClick: (e) => e.stopPropagation() },
           h('div', { className: 'tcpop-head' },
-            h('span', { className: 'tt' }, editing.tool + '（' + (scope === 'global' ? '全局' : scope) + '）'),
+            h('span', { className: 'tt' }, tr('modalTitle', { tool: editing.tool, scope: scope === 'global' ? tr('global') : scope })),
+            h('span', { className: 'macts' },
+              h('button', {
+                className: 'trbtn' + (trans.has && trans.view === 'trans' ? ' on' : ''),
+                disabled: !trans.has || trans.busy,
+                title: trans.has && trans.view === 'trans' ? tr('trOriginal') : tr('trTranslated'),
+                onClick: toggleTrans,
+              }, trans.has && trans.view === 'trans' ? tr('trOriginal') : tr('trTranslated')),
+              h('button', {
+                className: 'trbtn primary',
+                disabled: trans.busy,
+                title: trModel ? tr('trTranslate') : tr('trNoModel'),
+                onClick: doTranslate,
+              }, trans.busy ? tr('trBusy') : tr('trTranslate'))),
             h('button', { className: 'x', onClick: () => setEditing(null) }, '✕'),
           ),
-          h('label', null, '完整详细说明（只读 · 按需时全文注入，不截断）'),
-          h('div', { className: 'tcpop-full' }, editing.full || '（该条目未提供说明）'),
-          h('label', null, '自定义说明（可选 · 留空 = 注入上方完整说明原文）'),
+          h('label', null, tr('modalFullLabel')),
+          h('div', { className: 'tcpop-full' + (trans.busy ? ' trbusy' : '') },
+            trans.busy ? tr('trBusy') : (trans.has && trans.view === 'trans' ? trans.text : (editing.full || tr('modalFullEmpty')))),
+          h('div', { className: 'trmeta' },
+            h('span', { className: 'trbadge' + (trans.has ? ' cached' : '') + (trans.busy ? ' busy' : '') },
+              trans.busy ? tr('trBusy') : (trans.has ? tr('trCached', { time: fmtAt(trans.at) }) : tr('trNotTranslated'))),
+            h('span', null, tr('trLang', { lang: LANG_LABEL[activeLang()] || activeLang() })),
+            trans.warning ? h('span', { className: 'trwarn' }, tr('trWarnIncomplete')) : null,
+            h('span', { className: 'trview' },
+              trans.has && trans.view === 'trans' ? tr('trViewTranslated') : tr('trViewOriginal'))),
+          h('label', null, tr('modalCustomLabel')),
           h('textarea', {
             rows: 3, defaultValue: editing.value,
-            placeholder: '留空即注入上方原文',
+            placeholder: tr('modalPlaceholder'),
             onChange: (e) => { editing.value = e.target.value; },
           }),
-          h('p', { className: 'tc-hint-pop' }, '仅按需状态生效：留空注入上方全文，填写则按你的文本注入。启用状态仍走 DSH 原生注入，此处不影响。'),
+          h('p', { className: 'tc-hint-pop' }, tr('modalHint')),
           h('div', { className: 'tcpop-actions' },
-            h('button', { className: 'cancel', onClick: () => setEditing(null) }, '取消'),
-            h('button', { className: 'save', onClick: () => saveSummary(editing.tool, String(editing.value || '').trim()) }, '保存'),
+            h('button', { className: 'cancel', onClick: () => setEditing(null) }, tr('cancel')),
+            h('button', { className: 'save', onClick: () => saveSummary(editing.tool, String(editing.value || '').trim()) }, tr('save')),
           ),
         ),
       ) : null;
@@ -403,11 +782,40 @@ window.__ModuleLoader__.load({
     let CLIENT_CTX = null;
 
     return {
-      inject: ['slots', 'remote', 'remote.settings'],
+      inject: ['slots', 'remote', 'remote.settings', 'locale'],
       apply(ctx) {
         CLIENT_CTX = ctx;
+        // 优先用 DSH 的 locale 服务：词典注册进 DSH，语言切换由宿主广播，label 也随语言变化。
+        try {
+          const loc = ctx.locale;
+          if (loc && typeof loc.register === 'function' && typeof loc.bind === 'function') {
+            ctx.effect(() => loc.register('tool-set', I18N));
+            dshT = loc.bind('tool-set');
+          }
+        } catch (e) { /* 保留 <html lang> 本地兜底 */ }
+        // 把当前 DSH 语言上报 Host：注入的系统提示词 / tool_info 文案跟随语言。
+        try {
+          const reportLang = () => {
+            try {
+              let active = '';
+              const loc = ctx.locale;
+              if (loc && typeof loc.getSnapshot === 'function') {
+                const snap = loc.getSnapshot();
+                active = snap && snap.active ? String(snap.active) : '';
+              }
+              if (!active) active = curLang || '';
+              if (active) {
+                fetch('/tool-set/lang', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ lang: active }) }).catch(() => {});
+              }
+            } catch (e) { /* ignore */ }
+          };
+          reportLang();
+          langSubs.add(reportLang);
+          const loc2 = ctx.locale;
+          if (loc2 && typeof loc2.subscribe === 'function') ctx.effect(() => loc2.subscribe(reportLang));
+        } catch (e) { /* ignore */ }
         ctx.slots.inject('settings.section', () => ctx.slots.register(
-          { name: 'settings.section', id: 'tool-set', order: 90, label: '工具控制' },
+          { name: 'settings.section', id: 'tool-set', order: 90, label: () => tr('title') },
           ToolControlPanel,
         ));
       },

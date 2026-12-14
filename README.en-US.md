@@ -30,7 +30,8 @@ Then open **Settings → Tool Control**. Changes affect new requests; the curren
 - **Group actions**: items are grouped by DSH built-in tools / each MCP server / skills, collapsed by default. The three buttons on a group header set the whole group to one state; the number on each button is the current count in that state.
 - **Single item**: expand a group and click Enabled / On-demand / Disabled at the end of a row.
 - **Custom summary**: click a row's description to edit its on-demand summary. Leave it empty to fall back to the first sentence of the full description.
-- **Move configuration**: "Export" in the panel saves the state as JSON to your Downloads folder; on another machine, "Import" reads it from the clipboard or Downloads. Tools, presets, or skills that don't exist on the target machine are ignored automatically — the import won't fail as a whole.
+- **Description translation**: pick a translation model in the panel header (the list is read live from DSH). In the description dialog, click Translate to translate the full description into the current UI language, and use Original / Translation to switch back and forth. Translations are only for reading in the panel; they never enter the system prompt.
+- **Move configuration**: "Export" opens a native Save As dialog so you can save the state as JSON anywhere on disk; on another machine, "Import" opens a native Open dialog to pick the file. Both dialogs remember the last folder used. Tools, presets, or skills that don't exist on the target machine are ignored automatically — the import won't fail as a whole.
 
 ## Design documents
 
@@ -40,6 +41,10 @@ Then open **Settings → Tool Control**. Changes affect new requests; the curren
 - `docs/DETAIL.md`: detail-page copy.
 
 ## Changelog
+
+### v0.2.0
+
+- Adds configuration import and export, and description translation for tools.
 
 ### v0.1.0
 
