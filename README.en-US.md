@@ -4,6 +4,8 @@ English · [简体中文](./README.md)
 
 A DeepSeek Harness plugin that manages tools and skills with three states — **Enabled / On-demand / Disabled** — across two scopes (global and per-preset). Unused tool definitions are kept out of the context, cutting token usage on every session. Anything you don't configure keeps DSH's native behavior, so installing it changes nothing by default.
 
+![Tool Control panel](./assets/screenshot-settings.png)
+
 ## What it solves
 
 DSH puts every available tool's definition and parameter schema into the context on each request. The more tools you have, the larger the bill — even for tools you never use. This plugin lets you decide per item:
