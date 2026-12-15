@@ -48,6 +48,10 @@ dsh plugin --profile web add dsh-tool-set
 
 ## 更新
 
+### v0.4.2
+
+- 更新插件简介文案。
+
 ### v0.4.1
 
 - 修复「覆盖」显示不当的问题，优化翻译缓存问题。
@@ -55,10 +59,6 @@ dsh plugin --profile web add dsh-tool-set
 ### v0.4.0
 
 - 按需项不再占用上下文：模型用 `tool_search` 检索、`tool_call` 调用工具或加载技能；面板只显示 MCP 实际暴露的工具，不再拦截 MCP 自己的懒加载。
-
-### v0.3.1
-
-- 插件支持国际化，修复切换预设工具设置不生效的问题。
 
 ## 已知限制
 
