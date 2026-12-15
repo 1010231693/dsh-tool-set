@@ -36,7 +36,7 @@ const SKILLS = [
 ];
 const META = ['tool_search', 'tool_call'];
 
-function mount({ states = STATES, summaries = {}, hostTools, agentTools, byScope = {}, skills = SKILLS } = {}) {
+function mount({ states = STATES, summaries = {}, hostTools, agentTools, agentPrivateTools, byScope = {}, skills = SKILLS, defaultId = 'lite-standard' } = {}) {
   const handlers = new Map();
   const routes = new Map();
   const injects = [];
@@ -44,7 +44,8 @@ function mount({ states = STATES, summaries = {}, hostTools, agentTools, byScope
   const executes = [];
   const st = {
     hostTools: hostTools || [tool(ENTRY), tool(HEALTH)],
-    agentTools: agentTools || [tool(ENTRY), tool(HEALTH), tool(WINDOWS), tool(SHOT), tool(LAUNCH), tool('bash')],
+    agentTools: [...(agentTools || [tool(ENTRY), tool(HEALTH), tool(WINDOWS), tool(SHOT), tool(LAUNCH), tool('bash')]), ...(agentPrivateTools || [])],
+    liveAgents: [],
     byScope,
     skills,
     nextResult: { isError: false, value: null, content: [{ type: 'text', text: 'FORWARDED-OK' }] },
@@ -61,12 +62,13 @@ function mount({ states = STATES, summaries = {}, hostTools, agentTools, byScope
     on: (ev, fn) => { if (!handlers.has(ev)) handlers.set(ev, []); handlers.get(ev).push(fn); },
     effect: () => {},
     inject: (deps, cb) => injects.push(cb),
-    get: () => null,
+    get: (name) => (name === 'agents' ? { list: () => st.liveAgents } : null),
     skills: {
       list: async () => st.skills,
       get: async (name) => st.skills.find((s) => s.name === name) || null,
     },
     agentPresets: {
+      defaultId,
       list: async () => [{ id: 'lite-standard', name: 'lite-standard' }, { id: 'standard', name: 'standard' }],
       acquireScope: async (id) => ({ key: id, [Symbol.asyncDispose]: async () => {} }),
     },
@@ -107,10 +109,19 @@ test('注册的元工具：tool_search / tool_call 常驻（不受三态控制�
     const sch = JSON.stringify(m.defs.get(n).output.schema);
     assert.ok(!/'type':"json"|"type":"json"/.test(sch), n + ' output schema 不得含 type:json');
     assert.ok(typeof m.defs.get(n).output.render === 'function');
+    // 模型看到的 parameters 必须是合法 JSON Schema（不是扁平属性表），否则弱模型容易丢必填参数。
+    const p = m.defs.get(n).parameters;
+    assert.equal(p && p.type, 'object', n + ' parameters.type = object');
+    assert.ok(p && p.properties && typeof p.properties === 'object', n + ' parameters.properties 存在');
   }
+  assert.deepEqual(m.defs.get('tool_call').parameters.required, ['id', 'kind'], 'tool_call 必填 id / kind');
   const u = await m.universe();
   const all = u.groups.flatMap((g) => g.items.map((it) => it.full));
   assert.ok(!all.includes('tool_search') && !all.includes('tool_call'), '元工具不出现在面板分组');
+  assert.equal(u.defaultPreset, 'lite-standard', 'world 携带当前默认预设，供面板默认选中');
+  const m2 = mount({ defaultId: null });
+  const u2 = await m2.universe();
+  assert.equal(u2.defaultPreset, null, '未配置默认预设时为 null');
 });
 
 test('准入投影：只有「启用」进声明；按需/禁用都摘掉；其它 scope 原样；启用保留完整说明与 schema', () => {
@@ -129,6 +140,31 @@ test('准入投影：只有「启用」进声明；按需/禁用都摘掉；其�
   const n2 = m.ctx.tools.getAll(a2).map((t) => t.name);
   assert.ok(n2.includes(WINDOWS), 'standard 预设未配置 → 全部启用');
   assert.ok(!n2.includes('tool_search') && !n2.includes('tool_call'), '该范围没有按需能力 → 元工具不进声明（零额外上下文）');
+});
+
+test('Agent 私有作用域工具（如官方电脑操作）并入宇宙，并按观察到的预设生效、可三态控制', async () => {
+  const agentOnlyTool = tool('cua_run_code', 'Run a TypeScript program to observe and operate desktop applications.');
+  const states = { global: {}, presets: { 'lite-standard': { cua_run_code: 'ondemand' } } };
+  const m = mount({ states, agentPrivateTools: [agentOnlyTool] });
+  const a = m.agent('lite-standard');
+  m.st.liveAgents = [a];
+  const u = await m.universe();
+  const sys = u.groups.find((g) => g.id === 'sys');
+  const item = sys.items.find((it) => it.full === 'cua_run_code');
+  assert.ok(item, 'Agent 私有作用域里的工具应出现在面板宇宙中（无需硬编码名字）');
+  assert.equal(item.visibility['lite-standard'], true, '对观察到它的预设可见');
+  assert.equal(item.visibility['standard'], false, '未观察到该工具的预设不虚构可见性');
+  // 按需状态在声明面生效：不进入该 Agent 的 getAll，但 tool_search 能检索到
+  assert.ok(!m.ctx.tools.getAll(a).some((t) => t.name === 'cua_run_code'), '按需 → 从声明摘除');
+  const r = await m.run('tool_search', { query: 'observe desktop' }, a);
+  assert.match(r.text, /cua_run_code/, '按需的 Agent 私有工具可被 tool_search 检索');
+  // 缺 id 时给出可自纠的明确提示，而不是含混的“未找到 (空)”
+  const bad = await m.run('tool_call', { kind: 'tool', args: { code: '1' } }, a);
+  assert.match(bad.text, /缺少必填参数 id/, '缺少 id 时提示正确调用格式');
+  // 没有任何活跃 Agent / 未启用相关插件时不报错、不产生条目
+  const m2 = mount();
+  const u2 = await m2.universe();
+  assert.ok(!u2.groups.some((g) => g.items.some((it) => it.full === 'cua_run_code')));
 });
 
 test('tool_search：只检索按需项，列表带完整说明（不截断）/自定义说明优先，id 查详情含 schema', async () => {

@@ -4,13 +4,13 @@ window.__ModuleLoader__.load({
   factory(require) {
     const React = require('react');
     const h = React.createElement;
-    const { useState, useEffect, useCallback } = React;
+    const { useState, useEffect, useCallback, useRef } = React;
     const ReactDOM = (() => { try { return require('react-dom'); } catch (e) { return null; } })();
 
     const CSS = `
 .tc{--bg:#0e1013;--panel:#15181d;--panel2:#1a1e24;--line:#272c34;--line2:#313843;--text:#e7e9ec;--muted:#98a1ad;--dim:#6b7480;--accent:#4c8dff;--accent-soft:rgba(76,141,255,.16);--green:#3fb950;--green-soft:rgba(63,185,80,.16);--red:#e5534b;--red-soft:rgba(229,83,75,.14);color:var(--text);font-size:14px;line-height:1.5}
 .tc .lede{color:var(--muted);margin:0 0 16px;font-size:13px}
-.tc .io{margin-left:auto;display:flex;gap:8px;align-items:center}
+.tc .io{margin-left:auto;display:flex;gap:8px;align-items:center;flex:0 0 auto}
 .tc .iobtn{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:6px;padding:3px 10px;font-size:12px;cursor:pointer;font-family:inherit;line-height:1.6;white-space:nowrap;flex:0 0 auto}
 .tc .iobtn:hover{border-color:var(--accent);color:var(--accent)}
 .tc .iomsg{font-size:11.5px;color:var(--accent);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
@@ -23,9 +23,12 @@ window.__ModuleLoader__.load({
 .tc .tabs button:hover{border-color:var(--line2);color:var(--text)}
 .tc .tabs button.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
 .tc .tabs .ov{font-size:11px;color:#e3b341;margin-left:6px}
-.tc .tab-sep{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:12px;line-height:1;margin:0 3px;flex:none}
+.tc .inherit-ic{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:18px;margin:0 2px;color:#6ea8ff}
+.tc .inherit-ic svg{display:block}
 .tc .card{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:14px 16px;max-width:100%;box-sizing:border-box}
-.tc .scope-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;font-size:12px;color:var(--muted)}
+/* 面板头必须单行：展开分组后容器出现滚动条会压缩可用宽度，标题改为收缩省略，右侧操作不折行 */
+.tc .scope-head{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;margin-bottom:10px;font-size:12px;color:var(--muted)}
+.tc .scope-title{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tc .scope-head b{color:var(--accent)}
 .tc .scope-head b.l2{color:#d29922}
 .tc .linkbtn{background:none;border:none;color:var(--accent);font-size:12px;cursor:pointer;padding:0}
@@ -85,6 +88,13 @@ window.__ModuleLoader__.load({
 .tc-hint .hi{flex:none;color:var(--accent);opacity:.8;line-height:1.6}
 .tc-hint em{font-style:normal;color:var(--muted)}
 .tc-hint .k{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:var(--muted);background:var(--panel2);border:1px solid var(--line2);border-radius:4px;padding:0 5px;white-space:nowrap}
+/* 面板底部：意见反馈入口（新窗口打开 GitHub Issues） */
+.tc .tc-foot{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.tc .tc-foot-tip{font-size:11.5px;color:var(--dim)}
+.tc .tc-fb{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:999px;background:rgba(255,255,255,.02);color:var(--muted);padding:4px 12px 4px 10px;font-size:11.5px;line-height:1.5;text-decoration:none;cursor:pointer;white-space:nowrap;transition:border-color .12s,color .12s,background .12s}
+.tc .tc-fb:hover{border-color:var(--accent);color:#6ea8ff;background:rgba(76,141,255,.08)}
+.tc .tc-fb svg{flex:none}
+.tc .tc-fb .ext{font-size:10.5px;opacity:.75;margin-left:1px}
 .tcpop-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
 .tcpop-actions button{border-radius:8px;padding:5px 16px;font-size:13px;cursor:pointer;border:1px solid var(--line2)}
 .tcpop-actions .save{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -126,7 +136,10 @@ window.__ModuleLoader__.load({
   "zh": {
     "title": "工具控制",
     "lede": "全局为默认配置；每个预设继承全局，并可单独覆盖。未配置的预设保持 DSH 自带行为。",
-    "sepTitle": "一级 → 二级",
+    "inheritTitle": "预设继承全局的默认状态",
+    "fbTip": "遇到问题或有建议？",
+    "fbBtn": "意见反馈",
+    "fbTitle": "在 GitHub Issues 提交反馈（新窗口打开）",
     "global": "全局",
     "globalDesc": "所有预设的默认值",
     "presetDesc": "继承全局，可逐格覆盖",
@@ -209,7 +222,10 @@ window.__ModuleLoader__.load({
   "en": {
     "title": "Tool control",
     "lede": "Global is the default; each preset inherits it and can override per item. Unconfigured presets keep DSH native behavior.",
-    "sepTitle": "Level 1 → Level 2",
+    "inheritTitle": "Presets inherit the Global defaults",
+    "fbTip": "Found a problem or have a suggestion?",
+    "fbBtn": "Feedback",
+    "fbTitle": "Submit feedback on GitHub Issues (opens in a new window)",
     "global": "Global",
     "globalDesc": "Default for all presets",
     "presetDesc": "Inherits global; override per item",
@@ -292,7 +308,10 @@ window.__ModuleLoader__.load({
   "ja": {
     "title": "ツール制御",
     "lede": "グローバルが既定値です。各プリセットはグローバルを継承し、項目ごとに上書きできます。未設定のプリセットは DSH 本来の動作を保ちます。",
-    "sepTitle": "レベル 1 → レベル 2",
+    "inheritTitle": "プリセットはグローバル設定を継承します",
+    "fbTip": "問題や提案がありますか？",
+    "fbBtn": "フィードバック",
+    "fbTitle": "GitHub Issues でフィードバックを送信（新しいウィンドウで開きます）",
     "global": "グローバル",
     "globalDesc": "すべてのプリセットの既定値",
     "presetDesc": "グローバルを継承、項目ごとに上書き可能",
@@ -375,7 +394,10 @@ window.__ModuleLoader__.load({
   "es": {
     "title": "Control de herramientas",
     "lede": "Global es la configuración predeterminada; cada preajuste lo hereda y puede sobrescribir por elemento. Los preajustes sin configurar mantienen el comportamiento nativo de DSH.",
-    "sepTitle": "Nivel 1 → Nivel 2",
+    "inheritTitle": "Los presets heredan la configuración global",
+    "fbTip": "¿Encontraste un problema o tienes una sugerencia?",
+    "fbBtn": "Comentarios",
+    "fbTitle": "Enviar comentarios en GitHub Issues (se abre en una ventana nueva)",
     "global": "Global",
     "globalDesc": "Valor predeterminado para todos los preajustes",
     "presetDesc": "Hereda de global; sobrescribe por elemento",
@@ -458,7 +480,10 @@ window.__ModuleLoader__.load({
   "fr": {
     "title": "Contrôle des outils",
     "lede": "Global est la configuration par défaut ; chaque préréglage en hérite et peut la surcharger élément par élément. Les préréglages non configurés gardent le comportement natif de DSH.",
-    "sepTitle": "Niveau 1 → Niveau 2",
+    "inheritTitle": "Les préréglages héritent des paramètres globaux",
+    "fbTip": "Un problème ou une suggestion ?",
+    "fbBtn": "Feedback",
+    "fbTitle": "Envoyer un retour sur GitHub Issues (s'ouvre dans une nouvelle fenêtre)",
     "global": "Global",
     "globalDesc": "Valeur par défaut de tous les préréglages",
     "presetDesc": "Hérite du global, surcharge élément par élément",
@@ -541,7 +566,10 @@ window.__ModuleLoader__.load({
   "de": {
     "title": "Werkzeugsteuerung",
     "lede": "Global ist die Voreinstellung; jedes Preset erbt sie und kann pro Eintrag überschreiben. Nicht konfigurierte Presets behalten das native DSH-Verhalten.",
-    "sepTitle": "Stufe 1 → Stufe 2",
+    "inheritTitle": "Presets übernehmen die globalen Standardwerte",
+    "fbTip": "Problem gefunden oder einen Vorschlag?",
+    "fbBtn": "Feedback",
+    "fbTitle": "Feedback auf GitHub Issues senden (öffnet in neuem Fenster)",
     "global": "Global",
     "globalDesc": "Standardwert für alle Presets",
     "presetDesc": "Erbt global, pro Eintrag überschreibbar",
@@ -624,7 +652,10 @@ window.__ModuleLoader__.load({
   "ru": {
     "title": "Управление инструментами",
     "lede": "Глобальные настройки — по умолчанию; каждый пресет наследует их и может переопределять по элементу. Ненастроенные пресеты сохраняют нативное поведение DSH.",
-    "sepTitle": "Уровень 1 → Уровень 2",
+    "inheritTitle": "Пресеты наследуют глобальные настройки",
+    "fbTip": "Нашли проблему или есть предложение?",
+    "fbBtn": "Отзыв",
+    "fbTitle": "Отправить отзыв на GitHub Issues (откроется в новом окне)",
     "global": "Глобально",
     "globalDesc": "Значение по умолчанию для всех пресетов",
     "presetDesc": "Наследует глобальные, переопределяется по элементу",
@@ -707,7 +738,10 @@ window.__ModuleLoader__.load({
   "pt": {
     "title": "Controle de ferramentas",
     "lede": "Global é o padrão; cada predefinição herda e pode sobrescrever por item. Predefinições não configuradas mantêm o comportamento nativo do DSH.",
-    "sepTitle": "Nível 1 → Nível 2",
+    "inheritTitle": "Predefinições herdam as configurações globais",
+    "fbTip": "Encontrou um problema ou tem uma sugestão?",
+    "fbBtn": "Feedback",
+    "fbTitle": "Enviar feedback no GitHub Issues (abre em uma nova janela)",
     "global": "Global",
     "globalDesc": "Valor padrão de todas as predefinições",
     "presetDesc": "Herda o global; sobrescreve por item",
@@ -815,6 +849,7 @@ window.__ModuleLoader__.load({
       return s;
     };
     const MODES = ['enabled', 'ondemand', 'disabled'];
+    const FEEDBACK_URL = 'https://github.com/1010231693/dsh-tool-set/issues/new';
     const modeLabel = (m) => tr(m === 'enabled' ? 'modeEnabled' : m === 'ondemand' ? 'modeOndemand' : 'modeDisabled');
     const srcLabel = (s) => {
       if (s === 'bundled') return tr('srcBundled');
@@ -829,6 +864,9 @@ window.__ModuleLoader__.load({
       const [err, setErr] = useState('');
       const [universeState, setUniverse] = useState({ groups: [], presets: [] });
       const [scope, setScope] = useState('global');
+      // 每次进入面板：宇宙首次加载完成后，默认选中用户当前的默认预设（agentPresets.defaultId）；
+      // 只在首次初始化时应用一次，之后手动切 tab / 写配置触发的 reload 不再重置选中项。
+      const scopeInitRef = useRef(false);
       const [expanded, setExpanded] = useState(() => new Set());
       const [editing, setEditing] = useState(null); // {tool, value, full} | null
       // ---- 说明翻译（只服务面板展示，不参与系统提示词注入） ----
@@ -956,7 +994,14 @@ window.__ModuleLoader__.load({
                   const res = await fetch('/tool-set/world', { cache: 'no-store' });
                   if (res.ok) {
                     const u = await res.json();
-                    if (u && Array.isArray(u.presets) && u.presets.length) { setUniverse(u); break; }
+                    if (u && Array.isArray(u.presets) && u.presets.length) {
+                      if (!scopeInitRef.current) {
+                        scopeInitRef.current = true;
+                        const dp = u.defaultPreset;
+                        if (typeof dp === 'string' && dp && u.presets.some((p) => p && p.id === dp)) setScope(dp);
+                      }
+                      setUniverse(u); break;
+                    }
                   }
                   if (i < 2) await new Promise((r) => setTimeout(r, 1200));
                 }
@@ -1182,7 +1227,12 @@ window.__ModuleLoader__.load({
           h('p', { className: 'lede' }, tr('lede')),
           h('div', { className: 'tabs' },
             tabs.map((p, i) => h(React.Fragment, { key: p },
-              i === 1 ? h('span', { className: 'tab-sep', title: tr('sepTitle') }, '》') : null,
+              i === 1 ? h('span', { className: 'inherit-ic', title: tr('inheritTitle'), 'aria-label': tr('inheritTitle') },
+                h('svg', { width: 24, height: 18, viewBox: '0 0 24 18', fill: 'none', xmlns: 'http://www.w3.org/2000/svg', 'aria-hidden': 'true' },
+                  h('circle', { cx: 3.6, cy: 9, r: 2.3, fill: 'currentColor' }),
+                  h('path', { d: 'M5.9 9H8.6C10.9 9 10.3 4.2 12.8 4.2H17.6M8.6 9C10.9 9 10.3 13.8 12.8 13.8H17.6', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round' }),
+                  h('circle', { cx: 19.3, cy: 4.2, r: 1.9, fill: 'currentColor', opacity: 0.92 }),
+                  h('circle', { cx: 19.3, cy: 13.8, r: 1.9, fill: 'currentColor', opacity: 0.92 }))) : null,
               h('button', { className: scope === p ? 'on' : '', onClick: () => setScope(p) },
                 p === 'global' ? tr('global') : p,
                 p !== 'global' && overrideCount(p) ? h('span', { className: 'ov' }, String(overrideCount(p))) : null),
@@ -1190,7 +1240,7 @@ window.__ModuleLoader__.load({
           ),
           h('div', { className: 'card' },
             h('div', { className: 'scope-head' },
-              h('span', null, h('b', { className: scope === 'global' ? '' : 'l2' }, scope === 'global' ? tr('global') : scope), scope === 'global' ? ' ' + tr('globalDesc') : ' ' + tr('presetDesc')),
+              h('span', { className: 'scope-title', title: (scope === 'global' ? tr('global') + ' ' + tr('globalDesc') : scope + ' ' + tr('presetDesc')) }, h('b', { className: scope === 'global' ? '' : 'l2' }, scope === 'global' ? tr('global') : scope), scope === 'global' ? ' ' + tr('globalDesc') : ' ' + tr('presetDesc')),
               h('span', { className: 'io' },
                 h('span', { className: 'mw' },
                   h('button', {
@@ -1245,6 +1295,17 @@ window.__ModuleLoader__.load({
                 tr('hint2'),
                 h('em', null, tr('hintEm')),
                 tr('hint3')),
+            ),
+            h('div', { className: 'tc-foot' },
+              h('span', { className: 'tc-foot-tip' }, tr('fbTip')),
+              h('a', { className: 'tc-fb', href: FEEDBACK_URL, target: '_blank', rel: 'noopener noreferrer', title: tr('fbTitle') },
+                h('svg', { width: 13, height: 13, viewBox: '0 0 24 24', fill: 'none', xmlns: 'http://www.w3.org/2000/svg', 'aria-hidden': 'true' },
+                  h('path', { d: 'M21 11.5a8.4 8.4 0 0 1-8.5 8.3 9 9 0 0 1-3.6-.75L3 21l1.9-5.1A8 8 0 0 1 4 11.5a8.4 8.4 0 0 1 8.5-8.3 8.4 8.4 0 0 1 8.5 8.3Z', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round' }),
+                  h('circle', { cx: 8.6, cy: 11.5, r: 1.1, fill: 'currentColor' }),
+                  h('circle', { cx: 12.5, cy: 11.5, r: 1.1, fill: 'currentColor' }),
+                  h('circle', { cx: 16.4, cy: 11.5, r: 1.1, fill: 'currentColor' })),
+                h('span', null, tr('fbBtn')),
+                h('span', { className: 'ext' }, '↗')),
             ),
           ),
         );

@@ -45,6 +45,7 @@ const HOST_I18N = {
     "callFailed": "调用 {name} 失败：{err}",
     "callNoResult": "调用 {name} 未返回结果。",
     "callNeedArgs": "args 必须是参数对象。",
+    "callNeedId": "tool_call 缺少必填参数 id：请调用 tool_call({ id: \"工具或技能名\", kind: \"tool\" 或 \"skill\", args: { ... } })，id 必须是 tool_search 结果里的完整名字。",
     "callBadKind": "kind 只能是 tool 或 skill。",
     "skillLoaded": "技能 {name} 已在本会话加载过；按上文内容执行即可。需要重新读取请传 force: true。",
     "searchEmpty": "当前范围没有按需能力。",
@@ -87,6 +88,7 @@ const HOST_I18N = {
     "callFailed": "Calling {name} failed: {err}",
     "callNoResult": "Calling {name} returned no result.",
     "callNeedArgs": "args must be a parameter object.",
+    "callNeedId": "tool_call is missing the required id argument: call tool_call({ id: \"<tool or skill name>\", kind: \"tool\" or \"skill\", args: { ... } }); id must be the exact name returned by tool_search.",
     "callBadKind": "kind must be tool or skill.",
     "skillLoaded": "Skill {name} is already loaded in this session; follow the instructions above. Pass force: true to load it again.",
     "searchEmpty": "No on-demand capabilities in the current scope.",
@@ -129,6 +131,7 @@ const HOST_I18N = {
     "callFailed": "{name} の呼び出しに失敗：{err}",
     "callNoResult": "{name} の呼び出しは結果を返しませんでした。",
     "callNeedArgs": "args は引数オブジェクトである必要があります。",
+    "callNeedId": "tool_call に必須パラメータ id がありません：tool_call({ id: \"ツールまたはスキル名\", kind: \"tool\" または \"skill\", args: { ... } }) の形で呼び出してください。id は tool_search の結果にある完全な名前です。",
     "callBadKind": "kind は tool または skill のみです。",
     "skillLoaded": "スキル {name} はこのセッションで読み込み済みです。上記の内容に従ってください。再読み込みは force: true。",
     "searchEmpty": "現在の範囲にオンデマンド能力はありません。",
@@ -171,6 +174,7 @@ const HOST_I18N = {
     "callFailed": "Error al llamar a {name}: {err}",
     "callNoResult": "La llamada a {name} no devolvió resultado.",
     "callNeedArgs": "args debe ser un objeto de parámetros.",
+    "callNeedId": "A tool_call le falta el parámetro obligatorio id: llama a tool_call({ id: \"<nombre de herramienta o habilidad>\", kind: \"tool\" o \"skill\", args: { ... } }); el id debe ser el nombre exacto devuelto por tool_search.",
     "callBadKind": "kind debe ser tool o skill.",
     "skillLoaded": "La habilidad {name} ya se cargó en esta sesión; sigue las instrucciones anteriores. Usa force: true para volver a cargarla.",
     "searchEmpty": "No hay capacidades bajo demanda en el ámbito actual.",
@@ -213,6 +217,7 @@ const HOST_I18N = {
     "callFailed": "Échec de l’appel à {name} : {err}",
     "callNoResult": "L’appel à {name} n’a renvoyé aucun résultat.",
     "callNeedArgs": "args doit être un objet de paramètres.",
+    "callNeedId": "Il manque le paramètre obligatoire id dans tool_call : appelez tool_call({ id: \"<nom d’outil ou de compétence>\", kind: \"tool\" ou \"skill\", args: { ... } }) ; l’id doit être le nom exact renvoyé par tool_search.",
     "callBadKind": "kind doit valoir tool ou skill.",
     "skillLoaded": "La compétence {name} est déjà chargée dans cette session ; suivez les instructions ci-dessus. Passez force: true pour la recharger.",
     "searchEmpty": "Aucune capacité à la demande dans la portée actuelle.",
@@ -255,6 +260,7 @@ const HOST_I18N = {
     "callFailed": "Aufruf von {name} fehlgeschlagen: {err}",
     "callNoResult": "Aufruf von {name} lieferte kein Ergebnis.",
     "callNeedArgs": "args muss ein Parameterobjekt sein.",
+    "callNeedId": "In tool_call fehlt der erforderliche Parameter id: Rufe tool_call({ id: \"<Werkzeug- oder Skillname>\", kind: \"tool\" oder \"skill\", args: { ... } }) auf; die id muss der exakte Name aus dem tool_search-Ergebnis sein.",
     "callBadKind": "kind muss tool oder skill sein.",
     "skillLoaded": "Skill {name} wurde in dieser Sitzung bereits geladen; folge den Anweisungen oben. Mit force: true erneut laden.",
     "searchEmpty": "Keine On-Demand-Fähigkeiten im aktuellen Bereich.",
@@ -297,6 +303,7 @@ const HOST_I18N = {
     "callFailed": "Ошибка вызова {name}: {err}",
     "callNoResult": "Вызов {name} не вернул результат.",
     "callNeedArgs": "args должен быть объектом параметров.",
+    "callNeedId": "В tool_call отсутствует обязательный параметр id: вызовите tool_call({ id: \"<имя инструмента или навыка>\", kind: \"tool\" или \"skill\", args: { ... } }); id должен быть точным именем из результата tool_search.",
     "callBadKind": "kind должен быть tool или skill.",
     "skillLoaded": "Навык {name} уже загружен в этой сессии; следуйте инструкциям выше. Передайте force: true для повторной загрузки.",
     "searchEmpty": "В текущей области нет возможностей «по требованию».",
@@ -339,6 +346,7 @@ const HOST_I18N = {
     "callFailed": "Falha ao chamar {name}: {err}",
     "callNoResult": "A chamada a {name} não retornou resultado.",
     "callNeedArgs": "args deve ser um objeto de parâmetros.",
+    "callNeedId": "Falta o parâmetro obrigatório id em tool_call: chame tool_call({ id: \"<nome da ferramenta ou habilidade>\", kind: \"tool\" ou \"skill\", args: { ... } }); o id deve ser o nome exato retornado por tool_search.",
     "callBadKind": "kind deve ser tool ou skill.",
     "skillLoaded": "A habilidade {name} já foi carregada nesta sessão; siga as instruções acima. Use force: true para carregá-la novamente.",
     "searchEmpty": "Não há capacidades sob demanda no escopo atual.",
@@ -667,6 +675,36 @@ export function apply(ctx, config) {
       } catch (e) { perPreset[p.id] = null; debugLog('scope FAIL ' + p.id + ' ' + (e && e.message)); }
       finally { try { if (lease && typeof lease[Symbol.asyncDispose] === 'function') await lease[Symbol.asyncDispose](); } catch { /* ignore */ } }
     }
+    // 有些能力是按 Agent 私有作用域动态注册的（不在宿主/预设作用域里）：
+    // 例如 DSH 原生电脑操作在 agent/created 后为每个活跃 Agent 单独 createScope 注册工具，
+    // 只有 tools.getAll(agent) 才看得到。这里补扫活跃 Agent 的作用域，按实际注册结果并入宇宙；
+    // 不硬编码任何工具名，未启用相关插件时扫描结果自然为空。
+    const agentOnly = new Map(); // name -> Set<presetId | '*'>（观察到该 Agent 私有工具的预设）
+    try {
+      let agentsSvc = null;
+      try { agentsSvc = ctx.get('agents') || ctx.agents; } catch { agentsSvc = ctx.agents; }
+      const liveAgents = agentsSvc && typeof agentsSvc.list === 'function' ? (agentsSvc.list() || []) : [];
+      const extraNames = new Set();
+      for (const ag of liveAgents) {
+        if (!ag) continue;
+        let tools = [];
+        try { tools = rawGetAll(ag) || []; } catch { tools = []; }
+        if (!Array.isArray(tools) || !tools.length) continue;
+        let pid = null;
+        try { pid = currentPresetId(ag); } catch { pid = null; }
+        // 预设已不存在（或 Agent 没有预设）时记为 '*'，避免面板里整条消失。
+        if (pid && !presets.some((p) => p.id === pid)) pid = null;
+        for (const t of tools) {
+          if (!t || !t.name || META_TOOLS.has(t.name) || toolInfo.has(t.name)) continue;
+          const description = t.description || '';
+          toolInfo.set(t.name, { description, descChars: description.length, schemaChars: schemaChars(t) });
+          if (!agentOnly.has(t.name)) agentOnly.set(t.name, new Set());
+          agentOnly.get(t.name).add(pid || '*');
+          extraNames.add(t.name);
+        }
+      }
+      if (extraNames.size) debugLog('agent scoped extra tools=' + [...extraNames].join(','));
+    } catch (e) { debugLog('agent scope scan failed: ' + (e && e.message)); }
     const mcp = new Map();
     const sys = [];
     for (const [name, info] of toolInfo) {
@@ -683,10 +721,16 @@ export function apply(ctx, config) {
     // 面板展示与估算用的条目清单（brief 等字段仅 UI 使用，不参与注入）。
     const sumAll = readSummaries();
     const withVis = (items) => items.map((it) => {
+      const extraVis = agentOnly.get(it.full);
+      const visibility = {};
+      for (const p of presets) {
+        const inScope = perPreset[p.id] ? (perPreset[p.id].tools || perPreset[p.id].skills).has(it.full) : true;
+        visibility[p.id] = inScope || (extraVis ? (extraVis.has('*') || extraVis.has(p.id)) : false);
+      }
       return {
         ...it,
         summary: defaultSummary(it.name, it.description),
-        visibility: Object.fromEntries(presets.map((p) => [p.id, perPreset[p.id] ? (perPreset[p.id].tools || perPreset[p.id].skills).has(it.full) : true])),
+        visibility,
       };
     });
     const groups = [{ id: 'sys', label: ht('groupSys'), items: withVis(sys) }];
@@ -730,11 +774,12 @@ export function apply(ctx, config) {
   // 注册表一有变化（装载器装载了新工具、MCP 重连、插件启停）就刷新面板数据，不等 60 秒周期；
   // 一次重连会连发多条注册事件，合并成一次刷新。
   let changeTimer = null;
+  const scheduleUniverseRefresh = (delay = 1500) => {
+    if (changeTimer) return;
+    changeTimer = setTimeout(() => { changeTimer = null; refreshUniverse().catch(() => {}); }, delay);
+  };
   try {
-    ctx.on('tools/change', () => {
-      if (changeTimer) return;
-      changeTimer = setTimeout(() => { changeTimer = null; refreshUniverse().catch(() => {}); }, 1500);
-    });
+    ctx.on('tools/change', () => scheduleUniverseRefresh(1500));
   } catch { /* ignore */ }
   // 导入过滤：按当前宇宙过滤，缺的工具/预设/技能直接忽略，不导致整体失败。
   const filterImport = async (data) => {
@@ -931,7 +976,10 @@ export function apply(ctx, config) {
   ctx.on('agent/created', (payload) => {
     const agent = payload && payload.agent ? payload.agent : payload;
     if (agent && agent.ctx) setupAgent(agent);
+    // 按 Agent 私有作用域注册的工具随后才出现（它的注册也会发 tools/change）；这里兜底安排一次刷新。
+    scheduleUniverseRefresh(1800);
   });
+  ctx.on('agent/disposed', () => { scheduleUniverseRefresh(1500); });
   // 会话尚未开始时用户切换预设（agentPresets.select）会 emit 这个事件。
   ctx.on('agent-preset/selected', (sessionId, preset) => {
     if (!sessionId || !preset) return;
@@ -1009,9 +1057,12 @@ export function apply(ctx, config) {
     host: 'independent',
     description: ht('searchDesc'),
     parameters: {
-      query: { type: 'string', description: ht('searchQueryDesc') },
-      id: { type: 'string', description: ht('searchIdDesc') },
-      kind: { type: 'string', enum: ['tool', 'skill', 'all'], description: ht('searchKindDesc') },
+      type: 'object',
+      properties: {
+        query: { type: 'string', description: ht('searchQueryDesc') },
+        id: { type: 'string', description: ht('searchIdDesc') },
+        kind: { type: 'string', enum: ['tool', 'skill', 'all'], description: ht('searchKindDesc') },
+      },
     },
     output: metaOutput,
     async execute(args, exec) {
@@ -1050,10 +1101,14 @@ export function apply(ctx, config) {
     host: 'independent',
     description: ht('callDesc'),
     parameters: {
-      id: { type: 'string', required: true, description: ht('callIdDesc') },
-      kind: { type: 'string', enum: ['tool', 'skill'], required: true, description: ht('callKindDesc') },
-      args: { type: 'object', additionalProperties: true, description: ht('callArgsDesc') },
-      force: { type: 'boolean', description: ht('callForceDesc') },
+      type: 'object',
+      properties: {
+        id: { type: 'string', description: ht('callIdDesc') },
+        kind: { type: 'string', enum: ['tool', 'skill'], description: ht('callKindDesc') },
+        args: { type: 'object', additionalProperties: true, description: ht('callArgsDesc') },
+        force: { type: 'boolean', description: ht('callForceDesc') },
+      },
+      required: ['id', 'kind'],
     },
     output: metaOutput,
     async execute(args, exec) {
@@ -1062,7 +1117,7 @@ export function apply(ctx, config) {
       const scope = st ? st.scope : 'global';
       const id = String((args && args.id) || '').trim();
       const kind = String((args && args.kind) || '').trim();
-      if (!id) return textOut(ht('notFound', { name: ht('emptyName') }));
+      if (!id) return textOut(ht('callNeedId'));
       try {
         const cur = readState();
         if (kind === 'tool') {
@@ -1132,8 +1187,15 @@ export function apply(ctx, config) {
         auth: 'anonymous',
         async handler(request, response) {
           const u = await getUniverse();
+          // 用户当前选择的默认预设（Agent 预设页的「新任务默认」，agent-preset-registry 的 selectedDefault）。
+          // 每次请求现场读取，不受宇宙 5 分钟缓存影响；没有或服务不可用时为 null。
+          let defaultPreset = null;
+          try {
+            const d = ctx.agentPresets && ctx.agentPresets.defaultId;
+            if (typeof d === 'string' && d) defaultPreset = d;
+          } catch { /* 保持 null */ }
           response.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
-          response.end(JSON.stringify(u));
+          response.end(JSON.stringify({ ...u, defaultPreset }));
         },
       });
       // 导出：把「三态 + 自定义说明」写成 JSON 文件（默认落 ~/Downloads），返回绝对路径。

@@ -48,6 +48,10 @@ Then open **Settings → Tool Control**. Changes affect new requests; the curren
 
 ## Changelog
 
+### v0.5.0
+
+- Fixes occasional tool call failures, improves the settings panel layout, and adds a feedback entry.
+
 ### v0.4.2
 
 - Updates the plugin introduction copy.
@@ -55,10 +59,6 @@ Then open **Settings → Tool Control**. Changes affect new requests; the curren
 ### v0.4.1
 
 - Fixes misleading Override badge display and improves translation cache handling.
-
-### v0.4.0
-
-- On-demand items no longer take context space: the model finds them with `tool_search` and invokes tools or loads skills with `tool_call`; the panel lists only what MCP servers actually expose, and no longer intercepts MCP lazy loading.
 
 ## Known limitations
 
