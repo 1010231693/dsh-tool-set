@@ -41,8 +41,8 @@ dsh plugin --profile web add dsh-tool-set
 
 ## 设计文档
 
-- `GLOSSARY.md`：术语表（三态、按需定义、物化、生效态、预设覆盖、原生基线）。
-- `docs/adr/0001-on-demand-materialization.md`：早期按需物化方案（已被 `tool_search` / `tool_call` 方案取代）。
+- `GLOSSARY.md`：术语表（三态、按需条目、转发执行、生效态、预设覆盖、原生基线）。
+- `docs/adr/0001-on-demand-materialization.md`：按需调用为何采用声明层摘除 + 转发执行。
 - `docs/adr/0002-two-level-effective-scope.md`：全局 + 预设两层的取舍。
 - `docs/DETAIL.md`：详情页文案。
 

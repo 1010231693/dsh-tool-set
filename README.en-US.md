@@ -41,8 +41,8 @@ Then open **Settings → Tool Control**. Changes affect new requests; the curren
 
 ## Design documents
 
-- `GLOSSARY.md`: terminology (three states, on-demand catalog, materialization, effective state, preset override, native baseline).
-- `docs/adr/0001-on-demand-materialization.md`: the early materialization design (superseded by `tool_search` / `tool_call`).
+- `GLOSSARY.md`: terminology (three states, on-demand item, forwarded call, effective state, preset override, native baseline).
+- `docs/adr/0001-on-demand-materialization.md`: why on-demand removes declarations and forwards calls.
 - `docs/adr/0002-two-level-effective-scope.md`: the global + preset two-level design.
 - `docs/DETAIL.md`: detail-page copy.
 
