@@ -1,6 +1,6 @@
 {
   "name": "dsh-tool-set",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "一个可以完全控制DSH所有工具的插件，支持按预设设置各工具的启用、按需调用、禁用状态。",
   "keywords": [
     "dsh",
@@ -11,6 +11,7 @@
     "context"
   ],
   "type": "module",
+  "license": "MIT",
   "main": "index.js",
   "scripts": {
     "test": "node --test"
@@ -44,6 +45,9 @@
   "homepage": "https://github.com/1010231693/dsh-tool-set#readme",
   "bugs": {
     "url": "https://github.com/1010231693/dsh-tool-set/issues"
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.2"
   },
   "dsh": {
     "bundle": {

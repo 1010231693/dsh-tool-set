@@ -24,6 +24,8 @@ Applies to DSH built-in tools, MCP tools, and skills. Set a global default, then
 
 ## Install
 
+Requires DSH `0.3.0-rc.2` or a later `0.3.x` release (`engines.dsh: ^0.3.0-rc.2`).
+
 ```bash
 dsh plugin --profile web add dsh-tool-set
 ```
@@ -48,6 +50,10 @@ Then open **Settings → Tool Control**. Changes affect new requests; the curren
 
 ## Changelog
 
+### v0.5.1
+
+- Adds the DSH version requirement and license declaration, and a storefront icon.
+
 ### v0.5.0
 
 - Fixes occasional tool call failures, improves the settings panel layout, and adds a feedback entry.
@@ -56,13 +62,13 @@ Then open **Settings → Tool Control**. Changes affect new requests; the curren
 
 - Updates the plugin introduction copy.
 
-### v0.4.1
-
-- Fixes misleading Override badge display and improves translation cache handling.
-
 ## Known limitations
 
 - On-demand and disabled items stay out of tool declarations and the skill catalog; the panel manages only tools and skills that are currently registered (tools an MCP server has not loaded yet are governed by the MCP server itself).
 - Descriptions of on-demand items are returned in full from search results (never truncated); use the custom description field to shorten what the panel/search shows.
 - If a disabled tool is called directly, DSH returns its native unknown-tool error; the wording is not customizable.
 - Changes affect new requests (switching preset mid-session re-resolves the scope).
+
+## License
+
+[MIT](./LICENSE) © dsh-tool-set contributors
