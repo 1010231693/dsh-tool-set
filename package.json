@@ -1,6 +1,6 @@
 {
   "name": "dsh-tool-set",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "按全局与预设两级，用「启用 / 按需 / 禁用」三态管理 DSH 的工具与技能，把不用的工具定义移出上下文，显著降低每次会话的 token 占用；未配置的条目保持 DSH 原生行为，装上即可无感使用。",
   "keywords": [
     "dsh",
@@ -12,6 +12,9 @@
   ],
   "type": "module",
   "main": "index.js",
+  "scripts": {
+    "test": "node --test"
+  },
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
