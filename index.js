@@ -1299,6 +1299,13 @@ export function apply(ctx, config) {
             if (!translated) { json(response, 502, { ok: false, error: 'empty translation from the selected model (route may be unavailable)' }); return; }
             const incomplete = looksIncomplete(text, translated);
             const at = new Date().toISOString();
+            // 同一（语言, 条目）只保留最新译文：原文变更或强制重译后删掉旧的哈希键，避免缓存无限堆积。
+            const prefix = lang + '|' + tool + '|';
+            for (const k of Object.keys(all)) {
+              if (k === key) continue;
+              const e = all[k];
+              if ((e && e.lang === lang && e.tool === tool) || k.startsWith(prefix)) delete all[k];
+            }
             all[key] = { tool, lang, provider, model, text: translated, at, incomplete };
             writeTransStore(all);
             debugLog('translate ' + tool + ' -> ' + lang + ' model=' + provider + '/' + model + ' chars=' + translated.length + (incomplete ? ' INCOMPLETE' : ''));

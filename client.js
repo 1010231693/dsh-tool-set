@@ -69,7 +69,7 @@ window.__ModuleLoader__.load({
 .tc .tdesc:hover{border-bottom-color:var(--line2);color:var(--text)}
 .tc .tdesc.dimmed{color:var(--dim)}
 .tc .tag{font-size:10px;line-height:1.6;border-radius:4px;padding:0 5px;border:1px solid var(--line);color:var(--dim);flex:none}
-.tc .tag.inherit{color:var(--muted);border-color:transparent}
+.tc .tag.inherit{color:#8fa3bf;border-color:rgba(143,163,191,.4)}
 .tc .tag.override{color:#c9a24a;border-color:rgba(210,153,34,.35)}
 .tc .group-body{padding:2px 12px 12px}
 .tcpop{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:24px}
@@ -160,6 +160,8 @@ window.__ModuleLoader__.load({
     "groupSkills": "技能 Skills",
     "tagOver": "覆盖",
     "tagInherit": "继承",
+    "tagOverTitle": "此工具状态代替了全局的默认状态",
+    "tagInheritTitle": "此工具状态继承自全局的默认状态",
     "tagRestore": "恢复继承（清除本预设对该项的覆盖）",
     "tagSrcTitle": "来源：{src}",
     "srcBundled": "内置",
@@ -241,6 +243,8 @@ window.__ModuleLoader__.load({
     "groupSkills": "Skills",
     "tagOver": "Override",
     "tagInherit": "Inherited",
+    "tagOverTitle": "This tool's state overrides the global default",
+    "tagInheritTitle": "This tool's state inherits from the global default",
     "tagRestore": "Restore inheritance (clear this preset override)",
     "tagSrcTitle": "Source: {src}",
     "srcBundled": "bundled",
@@ -322,6 +326,8 @@ window.__ModuleLoader__.load({
     "groupSkills": "スキル",
     "tagOver": "上書き",
     "tagInherit": "継承",
+    "tagOverTitle": "このツールの状態はグローバルの既定値を上書きしています",
+    "tagInheritTitle": "このツールの状態はグローバルの既定値を継承しています",
     "tagRestore": "継承に戻す（このプリセットの上書きを解除）",
     "tagSrcTitle": "出所：{src}",
     "srcBundled": "内蔵",
@@ -403,6 +409,8 @@ window.__ModuleLoader__.load({
     "groupSkills": "Habilidades",
     "tagOver": "Sobrescrito",
     "tagInherit": "Heredado",
+    "tagOverTitle": "El estado de esta herramienta reemplaza el valor predeterminado global",
+    "tagInheritTitle": "El estado de esta herramienta hereda el valor predeterminado global",
     "tagRestore": "Restaurar herencia (borrar la sobrescritura de este preajuste)",
     "tagSrcTitle": "Origen: {src}",
     "srcBundled": "incluido",
@@ -484,6 +492,8 @@ window.__ModuleLoader__.load({
     "groupSkills": "Compétences",
     "tagOver": "Surchargé",
     "tagInherit": "Hérité",
+    "tagOverTitle": "L’état de cet outil remplace la valeur par défaut globale",
+    "tagInheritTitle": "L’état de cet outil hérite de la valeur par défaut globale",
     "tagRestore": "Rétablir l’héritage (effacer la surcharge de ce préréglage)",
     "tagSrcTitle": "Source : {src}",
     "srcBundled": "intégré",
@@ -565,6 +575,8 @@ window.__ModuleLoader__.load({
     "groupSkills": "Skills",
     "tagOver": "Überschrieben",
     "tagInherit": "Geerbt",
+    "tagOverTitle": "Der Status dieses Werkzeugs ersetzt die globale Voreinstellung",
+    "tagInheritTitle": "Der Status dieses Werkzeugs erbt von der globalen Voreinstellung",
     "tagRestore": "Vererbung wiederherstellen (Überschreibung dieses Presets löschen)",
     "tagSrcTitle": "Quelle: {src}",
     "srcBundled": "integriert",
@@ -646,6 +658,8 @@ window.__ModuleLoader__.load({
     "groupSkills": "Навыки",
     "tagOver": "Переопределено",
     "tagInherit": "Унаследовано",
+    "tagOverTitle": "Состояние этого инструмента заменяет глобальное значение по умолчанию",
+    "tagInheritTitle": "Состояние этого инструмента наследует глобальное значение по умолчанию",
     "tagRestore": "Вернуть наследование (снять переопределение пресета)",
     "tagSrcTitle": "Источник: {src}",
     "srcBundled": "встроено",
@@ -727,6 +741,8 @@ window.__ModuleLoader__.load({
     "groupSkills": "Habilidades",
     "tagOver": "Sobrescrito",
     "tagInherit": "Herdado",
+    "tagOverTitle": "O estado desta ferramenta substitui o padrão global",
+    "tagInheritTitle": "O estado desta ferramenta herda o padrão global",
     "tagRestore": "Restaurar herança (limpar a sobrescrita desta predefinição)",
     "tagSrcTitle": "Origem: {src}",
     "srcBundled": "integrado",
@@ -976,19 +992,24 @@ window.__ModuleLoader__.load({
       const universe = universeState;
       const presets = universe.presets || [];
 
+      const inheritedMode = (tool) => states.global[tool] ?? 'enabled';
       const modeOf = (tool) => scope === 'global'
-        ? (states.global[tool] ?? 'enabled')
-        : (states.presets[scope]?.[tool] ?? states.global[tool] ?? 'enabled');
+        ? inheritedMode(tool)
+        : (states.presets[scope]?.[tool] ?? inheritedMode(tool));
+      // 只有生效态确实偏离继承值才算「覆盖」；历史遗留的与全局同值的显式键视为继承。
       const isOverride = (tool) => scope === 'global'
-        ? states.global[tool] !== undefined
-        : (states.presets[scope] || {})[tool] !== undefined;
+        ? inheritedMode(tool) !== 'enabled'
+        : modeOf(tool) !== inheritedMode(tool);
       // 只统计面板上实际列出的条目（配置里指向未注册工具的幽灵状态不计入）。
       const overrideCount = (p) => {
         let n = 0;
         for (const g of universe.groups || []) for (const it of g.items || []) {
           if (p !== 'global' && it.visibility && it.visibility[p] === false) continue;
           const tool = it.full || it.name;
-          if (p === 'global' ? states.global[tool] !== undefined : (states.presets[p] || {})[tool] !== undefined) n += 1;
+          const base = states.global[tool] ?? 'enabled';
+          if (p === 'global') { if (base !== 'enabled') n += 1; continue; }
+          const own = (states.presets[p] || {})[tool];
+          if (own !== undefined && own !== base) n += 1;
         }
         return n;
       };
@@ -1026,8 +1047,15 @@ window.__ModuleLoader__.load({
 
       const setMode = (tool, m) => {
         const next = JSON.parse(JSON.stringify(states));
-        if (scope === 'global') next.global[tool] = m;
-        else { next.presets[scope] = next.presets[scope] || {}; next.presets[scope][tool] = m; }
+        if (scope === 'global') {
+          // 全局默认即启用：与原生基线同值不落键，保持稀疏存储。
+          if (m === 'enabled') delete next.global[tool]; else next.global[tool] = m;
+        } else {
+          next.presets[scope] = next.presets[scope] || {};
+          // 与继承值（全局层）相同则不落键并清掉旧键，只有真正偏离才记为覆盖。
+          if (m === (next.global[tool] ?? 'enabled')) delete next.presets[scope][tool]; else next.presets[scope][tool] = m;
+          if (!Object.keys(next.presets[scope]).length) delete next.presets[scope];
+        }
         write({ statesJson: JSON.stringify(next) });
       };
       const restore = (tool) => {
@@ -1038,8 +1066,15 @@ window.__ModuleLoader__.load({
       const bulk = (g, m) => {
         const next = JSON.parse(JSON.stringify(states));
         const names = visibleItems(g).map((it) => it.full || it.name);
-        if (scope === 'global') for (const n of names) next.global[n] = m;
-        else { next.presets[scope] = next.presets[scope] || {}; for (const n of names) next.presets[scope][n] = m; }
+        if (scope === 'global') {
+          for (const n of names) { if (m === 'enabled') delete next.global[n]; else next.global[n] = m; }
+        } else {
+          next.presets[scope] = next.presets[scope] || {};
+          for (const n of names) {
+            if (m === (next.global[n] ?? 'enabled')) delete next.presets[scope][n]; else next.presets[scope][n] = m;
+          }
+          if (!Object.keys(next.presets[scope]).length) delete next.presets[scope];
+        }
         write({ statesJson: JSON.stringify(next) });
       };
       const saveSummary = (tool, text) => {
@@ -1090,7 +1125,7 @@ window.__ModuleLoader__.load({
         const sum = summaries[tool] || it.summary || tr('rowFallback', { tool });
         const ov = isOverride(tool);
         const tag = scope !== 'global'
-          ? h('span', { className: 'tag ' + (ov ? 'override' : 'inherit') }, ov ? tr('tagOver') : tr('tagInherit'))
+          ? h('span', { className: 'tag ' + (ov ? 'override' : 'inherit'), title: tr(ov ? 'tagOverTitle' : 'tagInheritTitle') }, ov ? tr('tagOver') : tr('tagInherit'))
           : null;
         const srcTag = it.src
           ? h('span', { className: 'tag', title: tr('tagSrcTitle', { src: it.src }) }, srcLabel(it.src))
