@@ -50,6 +50,10 @@ dsh plugin --profile web add dsh-tool-set
 
 ## 更新
 
+### v0.5.2
+
+- tool_search 检索列表为工具标注必填字段，意见反馈按钮改用 GitHub 官方图标。
+
 ### v0.5.1
 
 - 补充 DSH 版本兼容说明与开源协议声明，新增市场图标。
@@ -57,10 +61,6 @@ dsh plugin --profile web add dsh-tool-set
 ### v0.5.0
 
 - 修复工具偶尔调用失败的问题，优化设置面板布局，增加意见反馈入口。
-
-### v0.4.2
-
-- 更新插件简介文案。
 
 ## 已知限制
 

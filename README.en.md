@@ -50,6 +50,10 @@ Then open **Settings → Tool Control**. Changes affect new requests; the curren
 
 ## Changelog
 
+### v0.5.2
+
+- Marks each tool's required fields in tool_search results and switches the feedback button to the official GitHub icon.
+
 ### v0.5.1
 
 - Adds the DSH version requirement and license declaration, and a storefront icon.
@@ -57,10 +61,6 @@ Then open **Settings → Tool Control**. Changes affect new requests; the curren
 ### v0.5.0
 
 - Fixes occasional tool call failures, improves the settings panel layout, and adds a feedback entry.
-
-### v0.4.2
-
-- Updates the plugin introduction copy.
 
 ## Known limitations
 
