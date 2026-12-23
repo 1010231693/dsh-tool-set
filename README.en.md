@@ -35,6 +35,7 @@ Then open **Settings → Tool Control**. Changes affect new requests; the curren
 ## Usage
 
 - **Two scopes**: "Global" is the default for all presets; each preset page inherits it and can override individual items. An amber number on a preset tab shows how many overrides it has.
+- **Sync presets**: click the small arrow on a preset tab, then choose a source preset to sync the states of tools mounted in both presets to the current one. Source-only tools are ignored, all other target tools stay unchanged, and the sync can be undone once.
 - **Group actions**: items are grouped by DSH built-in tools / each MCP server / skills, collapsed by default. The three buttons on a group header set the whole group to one state; the number on each button is the current count in that state.
 - **Single item**: expand a group and click Enabled / On-demand / Disabled at the end of a row.
 - **Custom description**: click a row's description to edit your custom text. When the item is on-demand, search results and details show your text first; leave it empty to show the full original description (untruncated).
@@ -50,6 +51,10 @@ Then open **Settings → Tool Control**. Changes affect new requests; the curren
 
 ## Changelog
 
+### v0.5.3
+
+- Adds one-click synchronization between presets: use the small arrow on a preset tab to sync the states of tools mounted in both presets from a source preset to the current one, with one-step undo.
+
 ### v0.5.2
 
 - Marks each tool's required fields in tool_search results and switches the feedback button to the official GitHub icon.
@@ -57,10 +62,6 @@ Then open **Settings → Tool Control**. Changes affect new requests; the curren
 ### v0.5.1
 
 - Adds the DSH version requirement and license declaration, and a storefront icon.
-
-### v0.5.0
-
-- Fixes occasional tool call failures, improves the settings panel layout, and adds a feedback entry.
 
 ## Known limitations
 

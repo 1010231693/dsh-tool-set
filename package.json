@@ -1,6 +1,6 @@
 {
   "name": "dsh-tool-set",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "description": "一个可以完全控制DSH所有工具的插件，支持按预设设置各工具的启用、按需调用、禁用状态。",
   "keywords": [
     "dsh",

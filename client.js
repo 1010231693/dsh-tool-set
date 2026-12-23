@@ -23,6 +23,33 @@ window.__ModuleLoader__.load({
 .tc .tabs button:hover{border-color:var(--line2);color:var(--text)}
 .tc .tabs button.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
 .tc .tabs .ov{font-size:11px;color:#e3b341;margin-left:6px}
+/* 预设同步：名称本身仍是切换页签的按钮；右侧箭头只负责展开同步来源菜单。 */
+.tc .tabs .pset{position:relative;display:inline-flex;align-items:stretch;border:1px solid var(--line);background:var(--panel);border-radius:999px;max-width:100%;box-sizing:border-box}
+.tc .tabs .pset .pname{display:inline-flex;align-items:center;min-width:0;border:none;background:transparent;color:var(--muted);font-family:ui-monospace,Consolas,"PingFang SC",monospace;font-size:13px;line-height:1.5;padding:5px 5px 5px 16px;cursor:pointer;border-radius:999px 0 0 999px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tc .tabs .pset .pcar{display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;padding:0 6px 0 4px;border:none;border-left:1px solid transparent;background:transparent;color:#8791a0;font-size:10px;line-height:1;cursor:pointer;border-radius:0 999px 999px 0;box-sizing:border-box}
+.tc .tabs .pset:hover .pcar{border-left-color:var(--line)}
+.tc .tabs .pset .pname:hover{color:var(--text)}
+.tc .tabs .pset.on{border-color:var(--accent);background:var(--accent-soft)}
+.tc .tabs .pset.on .pname,.tc .tabs .pset.on .pcar{color:var(--accent)}
+.tc .tabs .pset.on .pname:hover{color:var(--accent)}
+.tc .tabs .pset.open{box-shadow:0 0 0 1px rgba(76,141,255,.35)}
+.tc .tabs .pset.open .pcar{transform:rotate(180deg);border-left-color:var(--line)}
+.tc .tabs .pset.solo .pname{border-radius:999px;padding-right:16px}
+.tc .tabs .pmenu{position:absolute;top:calc(100% + 6px);left:0;z-index:10030;width:238px;max-width:calc(100vw - 24px);background:#191d24;border:1px solid var(--line2);border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.55);padding:6px;box-sizing:border-box;font-family:-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;cursor:default;text-align:left;white-space:normal;line-height:1.5}
+.tc .tabs .pm-head{display:flex;align-items:baseline;gap:5px;padding:4px 7px 7px;border-bottom:1px solid var(--line);font-size:10.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tc .tabs .pm-head b{font-family:ui-monospace,Consolas,monospace;font-weight:600;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.tc .tabs .pm-item{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;border:none;background:transparent;color:var(--text);font:inherit;font-size:12.5px;text-align:left;padding:7px 9px;border-radius:7px;cursor:pointer;white-space:nowrap}
+.tc .tabs .pm-item:hover,.tc .tabs .pm-item:focus{background:rgba(76,141,255,.13);outline:none}
+.tc .tabs .pm-item:focus-visible{box-shadow:inset 0 0 0 1px var(--accent)}
+.tc .tabs .pm-label{display:inline-flex;align-items:baseline;gap:5px;min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.tc .tabs .pm-label b{font-family:ui-monospace,Consolas,monospace;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis}
+.tc .tabs .pm-meta{flex:none;font-size:10.5px;color:var(--dim)}
+.tc .tabs .pm-meta.has{color:#c9a24a}
+.tc .tabs .pm-foot{border-top:1px solid var(--line);padding:7px 7px 3px;font-size:10.5px;line-height:1.6;color:var(--dim);white-space:normal}
+.tc .iomsg.syncmsg{color:#6ea8ff}
+.tc .undobtn{flex:none;border:1px solid rgba(76,141,255,.45);border-radius:999px;background:var(--accent-soft);color:#6ea8ff;padding:1px 10px;font:inherit;font-size:11.5px;line-height:1.6;cursor:pointer;white-space:nowrap}
+.tc .undobtn:hover{border-color:var(--accent);color:#dce8ff}
+@media (max-width:640px){.tc .tabs .pset .pname{padding-left:13px}}
 .tc .inherit-ic{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:18px;margin:0 2px;color:#6ea8ff}
 .tc .inherit-ic svg{display:block}
 .tc .card{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:14px 16px;max-width:100%;box-sizing:border-box}
@@ -217,7 +244,21 @@ window.__ModuleLoader__.load({
     "trViewTranslated": "当前为译文",
     "modeEnabled": "启用",
     "modeOndemand": "按需",
-    "modeDisabled": "禁用"
+    "modeDisabled": "禁用",
+    "syncToPrefix": "同步到",
+    "syncFromPrefix": "同步自",
+    "syncInherit": "继承全局",
+    "syncOverrideCount": "覆盖 {n} 项",
+    "syncOverrideTitle": "来源预设单独覆盖了 {n} 项",
+    "syncInheritTitle": "来源预设没有覆盖，继承全局",
+    "syncFoot": "只同步双方都挂载的工具；来源独有忽略，目标其余保持原样。点击选项立即同步，可撤销一次。",
+    "syncUndo": "撤销",
+    "syncUndoTitle": "恢复到同步之前的设置",
+    "syncMenuAria": "展开 {target} 的同步菜单",
+    "syncItemTitle": "将 {source} 的匹配工具状态同步到 {target}",
+    "syncDone": "已从 {source} 同步：匹配 {matched} 项已更新；来源独有 {sourceOnly} 项忽略；目标独有 {targetOnly} 项保持原状",
+    "syncNone": "已从 {source} 同步：没有匹配的工具（来源独有 {sourceOnly} 项已忽略），当前预设保持不变",
+    "syncUndone": "已撤销：{target} 已恢复到从 {source} 同步前的设置"
   },
   "en": {
     "title": "Tool control",
@@ -303,7 +344,21 @@ window.__ModuleLoader__.load({
     "trViewTranslated": "Currently showing translation",
     "modeEnabled": "Enabled",
     "modeOndemand": "On demand",
-    "modeDisabled": "Disabled"
+    "modeDisabled": "Disabled",
+    "syncToPrefix": "Sync to",
+    "syncFromPrefix": "Sync from",
+    "syncInherit": "Inherits global",
+    "syncOverrideCount": "Overrides {n}",
+    "syncOverrideTitle": "Source preset overrides {n} tool(s) individually",
+    "syncInheritTitle": "Source preset has no overrides; inherits global",
+    "syncFoot": "Only tools present in both presets are synced. Source-only tools are ignored; all other target tools stay unchanged. Click an option to sync immediately; undo is available once.",
+    "syncUndo": "Undo",
+    "syncUndoTitle": "Restore settings from before the sync",
+    "syncMenuAria": "Open sync menu for {target}",
+    "syncItemTitle": "Sync matching tool states from {source} to {target}",
+    "syncDone": "Synced from {source}: {matched} matching tool(s) updated; {sourceOnly} source-only ignored; {targetOnly} target-only left unchanged",
+    "syncNone": "Synced from {source}: no matching tools ({sourceOnly} source-only ignored); current preset stays unchanged",
+    "syncUndone": "Undone: {target} restored to its settings from before syncing from {source}"
   },
   "ja": {
     "title": "ツール制御",
@@ -389,7 +444,21 @@ window.__ModuleLoader__.load({
     "trViewTranslated": "現在は訳文を表示",
     "modeEnabled": "有効",
     "modeOndemand": "オンデマンド",
-    "modeDisabled": "無効"
+    "modeDisabled": "無効",
+    "syncToPrefix": "同期先",
+    "syncFromPrefix": "同期元",
+    "syncInherit": "グローバルを継承",
+    "syncOverrideCount": "{n} 件を上書き",
+    "syncOverrideTitle": "同期元プリセットは {n} 件を個別に上書き",
+    "syncInheritTitle": "同期元は上書きせずグローバルを継承",
+    "syncFoot": "両方のプリセットに登録されているツールだけを同期します。同期元固有のツールは無視し、同期先のその他のツールはそのまま残します。項目をクリックすると即時に同期され、一度だけ元に戻せます。",
+    "syncUndo": "元に戻す",
+    "syncUndoTitle": "同期前の設定に戻す",
+    "syncMenuAria": "{target} の同期メニューを開く",
+    "syncItemTitle": "{source} の一致するツール状態を {target} に同期",
+    "syncDone": "{source} から同期：一致する {matched} 件を更新、同期元固有の {sourceOnly} 件を無視、同期先固有の {targetOnly} 件は変更なし",
+    "syncNone": "{source} から同期：一致するツールはありません（同期元固有の {sourceOnly} 件を無視）、現在のプリセットは変更されません",
+    "syncUndone": "元に戻しました：{target} を {source} から同期する前の設定に復元"
   },
   "es": {
     "title": "Control de herramientas",
@@ -475,7 +544,21 @@ window.__ModuleLoader__.load({
     "trViewTranslated": "Mostrando la traducción",
     "modeEnabled": "Activado",
     "modeOndemand": "Bajo demanda",
-    "modeDisabled": "Desactivado"
+    "modeDisabled": "Desactivado",
+    "syncToPrefix": "Sincronizar a",
+    "syncFromPrefix": "Sincronizar desde",
+    "syncInherit": "Hereda del global",
+    "syncOverrideCount": "Sobrescribe {n}",
+    "syncOverrideTitle": "El preajuste de origen sobrescribe {n} elemento(s)",
+    "syncInheritTitle": "El preajuste de origen no tiene sobrescrituras; hereda del global",
+    "syncFoot": "Solo se sincronizan las herramientas presentes en ambos preajustes. Las exclusivas del origen se ignoran; el resto del destino no cambia. Haz clic en una opción para sincronizar al instante; puedes deshacer una vez.",
+    "syncUndo": "Deshacer",
+    "syncUndoTitle": "Restaurar la configuración anterior a la sincronización",
+    "syncMenuAria": "Abrir el menú de sincronización de {target}",
+    "syncItemTitle": "Sincronizar los estados coincidentes de {source} en {target}",
+    "syncDone": "Sincronizado desde {source}: {matched} coincidencia(s) actualizada(s); {sourceOnly} exclusiva(s) del origen ignorada(s); {targetOnly} exclusiva(s) del destino sin cambios",
+    "syncNone": "Sincronizado desde {source}: no hay herramientas coincidentes ({sourceOnly} exclusiva(s) del origen ignorada(s)); el preajuste actual no cambia",
+    "syncUndone": "Deshecho: {target} restaurado a su configuración anterior a sincronizar desde {source}"
   },
   "fr": {
     "title": "Contrôle des outils",
@@ -561,7 +644,21 @@ window.__ModuleLoader__.load({
     "trViewTranslated": "Affichage de la traduction",
     "modeEnabled": "Activé",
     "modeOndemand": "À la demande",
-    "modeDisabled": "Désactivé"
+    "modeDisabled": "Désactivé",
+    "syncToPrefix": "Synchroniser vers",
+    "syncFromPrefix": "Synchroniser depuis",
+    "syncInherit": "Hérite du global",
+    "syncOverrideCount": "Remplace {n}",
+    "syncOverrideTitle": "Le préréglage source remplace {n} élément(s)",
+    "syncInheritTitle": "Le préréglage source ne remplace rien ; il hérite du global",
+    "syncFoot": "Seuls les outils présents dans les deux préréglages sont synchronisés. Ceux propres à la source sont ignorés ; les autres outils de la cible restent inchangés. Cliquez sur une option pour synchroniser immédiatement ; annulation possible une fois.",
+    "syncUndo": "Annuler",
+    "syncUndoTitle": "Restaurer les réglages d’avant la synchronisation",
+    "syncMenuAria": "Ouvrir le menu de synchronisation de {target}",
+    "syncItemTitle": "Synchroniser les états correspondants de {source} vers {target}",
+    "syncDone": "Synchronisé depuis {source} : {matched} correspondance(s) mise(s) à jour ; {sourceOnly} propre(s) à la source ignorée(s) ; {targetOnly} propre(s) à la cible inchangée(s)",
+    "syncNone": "Synchronisé depuis {source} : aucun outil correspondant ({sourceOnly} propre(s) à la source ignoré(s)) ; le préréglage actuel reste inchangé",
+    "syncUndone": "Annulé : {target} restauré dans l’état d’avant la synchronisation depuis {source}"
   },
   "de": {
     "title": "Werkzeugsteuerung",
@@ -647,7 +744,21 @@ window.__ModuleLoader__.load({
     "trViewTranslated": "Aktuell Übersetzung",
     "modeEnabled": "Aktiviert",
     "modeOndemand": "Bei Bedarf",
-    "modeDisabled": "Deaktiviert"
+    "modeDisabled": "Deaktiviert",
+    "syncToPrefix": "Synchronisieren nach",
+    "syncFromPrefix": "Synchronisieren von",
+    "syncInherit": "Erbt global",
+    "syncOverrideCount": "Überschreibt {n}",
+    "syncOverrideTitle": "Quellvorlage überschreibt {n} Element(e)",
+    "syncInheritTitle": "Quellvorlage hat keine Überschreibungen; erbt global",
+    "syncFoot": "Nur Tools, die in beiden Vorlagen vorhanden sind, werden synchronisiert. Nur in der Quelle vorhandene werden ignoriert; alle übrigen Tools des Ziels bleiben unverändert. Klicken Sie auf eine Option, um sofort zu synchronisieren; einmal rückgängig machbar.",
+    "syncUndo": "Rückgängig",
+    "syncUndoTitle": "Einstellungen vor der Synchronisierung wiederherstellen",
+    "syncMenuAria": "Synchronisierungsmenü für {target} öffnen",
+    "syncItemTitle": "Passende Tool-Zustände von {source} nach {target} synchronisieren",
+    "syncDone": "Von {source} synchronisiert: {matched} passende Tools aktualisiert; {sourceOnly} nur in der Quelle vorhandene ignoriert; {targetOnly} nur im Ziel vorhandene unverändert",
+    "syncNone": "Von {source} synchronisiert: keine passenden Tools ({sourceOnly} nur in der Quelle vorhandene ignoriert); aktuelle Vorlage bleibt unverändert",
+    "syncUndone": "Rückgängig gemacht: {target} auf den Stand vor der Synchronisierung von {source} zurückgesetzt"
   },
   "ru": {
     "title": "Управление инструментами",
@@ -733,7 +844,21 @@ window.__ModuleLoader__.load({
     "trViewTranslated": "Сейчас показан перевод",
     "modeEnabled": "Включено",
     "modeOndemand": "По требованию",
-    "modeDisabled": "Отключено"
+    "modeDisabled": "Отключено",
+    "syncToPrefix": "Синхронизировать в",
+    "syncFromPrefix": "Синхронизировать из",
+    "syncInherit": "Наследует глобальные",
+    "syncOverrideCount": "Переопределяет {n}",
+    "syncOverrideTitle": "Исходный пресет переопределяет {n}",
+    "syncInheritTitle": "Исходный пресет не переопределяет параметры; наследует глобальные",
+    "syncFoot": "Синхронизируются только инструменты, присутствующие в обоих пресетах. Уникальные для источника игнорируются; остальные инструменты целевого пресета не меняются. Нажмите на вариант для немедленной синхронизации; отмена доступна один раз.",
+    "syncUndo": "Отменить",
+    "syncUndoTitle": "Восстановить настройки до синхронизации",
+    "syncMenuAria": "Открыть меню синхронизации для {target}",
+    "syncItemTitle": "Синхронизировать совпадающие состояния инструментов из {source} в {target}",
+    "syncDone": "Синхронизировано из {source}: обновлено совпадений: {matched}; уникальных для источника проигнорировано: {sourceOnly}; уникальные для цели без изменений: {targetOnly}",
+    "syncNone": "Синхронизировано из {source}: совпадающих инструментов нет (уникальных для источника проигнорировано: {sourceOnly}); текущий пресет не изменён",
+    "syncUndone": "Отменено: {target} восстановлен к настройкам до синхронизации из {source}"
   },
   "pt": {
     "title": "Controle de ferramentas",
@@ -819,7 +944,21 @@ window.__ModuleLoader__.load({
     "trViewTranslated": "Mostrando a tradução",
     "modeEnabled": "Ativado",
     "modeOndemand": "Sob demanda",
-    "modeDisabled": "Desativado"
+    "modeDisabled": "Desativado",
+    "syncToPrefix": "Sincronizar para",
+    "syncFromPrefix": "Sincronizar de",
+    "syncInherit": "Herda do global",
+    "syncOverrideCount": "Substitui {n}",
+    "syncOverrideTitle": "O predefinição de origem substitui {n} item(ns)",
+    "syncInheritTitle": "O predefinição de origem não tem substituições; herda do global",
+    "syncFoot": "Apenas ferramentas disponíveis em ambas as predefinições são sincronizadas. As exclusivas da origem são ignoradas; as demais do destino permanecem iguais. Clique em uma opção para sincronizar imediatamente; é possível desfazer uma vez.",
+    "syncUndo": "Desfazer",
+    "syncUndoTitle": "Restaurar as configurações anteriores à sincronização",
+    "syncMenuAria": "Abrir menu de sincronização de {target}",
+    "syncItemTitle": "Sincronizar os estados correspondentes de {source} para {target}",
+    "syncDone": "Sincronizado de {source}: {matched} correspondência(s) atualizada(s); {sourceOnly} exclusiva(s) da origem ignorada(s); {targetOnly} exclusiva(s) do destino inalterada(s)",
+    "syncNone": "Sincronizado de {source}: nenhuma ferramenta correspondente ({sourceOnly} exclusiva(s) da origem ignorada(s)); a predefinição atual não foi alterada",
+    "syncUndone": "Desfeito: {target} restaurado às configurações anteriores à sincronização de {source}"
   }
 };
     const HOST_LANG = () => { try { return String((document.documentElement && document.documentElement.getAttribute('lang')) || '').toLowerCase(); } catch (e) { return ''; } };
@@ -858,6 +997,47 @@ window.__ModuleLoader__.load({
       if (s === 'project-dsh' || s === 'project-agents') return tr('srcProject');
       return s;
     };
+
+    // 同步菜单挂在触发它的预设胶囊上（position:absolute，宽度 238）。
+    // DSH 设置区位于可滚动/裁切容器内，不能只按 window.innerWidth 判断右边界；
+    // 这里收集祖先真实可视范围：默认左对齐，右侧放不下改右对齐，仍放不下则夹在容器内。
+    function syncMenuPlacement(box) {
+      const viewportW = Number(window.innerWidth) > 0 ? Number(window.innerWidth) : 1200;
+      const fallback = { left: 0, width: Math.min(238, Math.max(0, viewportW - 24)) };
+      if (!box || typeof box.getBoundingClientRect !== 'function') return fallback;
+      const r = box.getBoundingClientRect();
+      if (!r || !Number.isFinite(r.left)) return fallback;
+      const docEl = document.documentElement;
+      const docW = docEl && Number(docEl.clientWidth) > 0 ? Number(docEl.clientWidth) : viewportW;
+      let minLeft = 8;
+      let maxRight = Math.min(viewportW, docW) - 8;
+      let p = box.parentElement;
+      const gcs = typeof window.getComputedStyle === 'function' ? window.getComputedStyle.bind(window) : null;
+      while (p && p !== docEl && p !== document.body) {
+        const cs = gcs ? gcs(p) : null;
+        const clips = cs && ((cs.overflowX && cs.overflowX !== 'visible') || (cs.overflowY && cs.overflowY !== 'visible'));
+        if (clips && typeof p.getBoundingClientRect === 'function') {
+          const pr = p.getBoundingClientRect();
+          if (pr && Number.isFinite(pr.left) && Number.isFinite(pr.right)) {
+            const cl = Number(p.clientLeft) || 0;
+            const cw = Number(p.clientWidth) || 0;
+            const innerLeft = pr.left + cl;
+            const innerRight = cw > 0 ? innerLeft + cw : pr.right - cl;
+            minLeft = Math.max(minLeft, Math.ceil(innerLeft + 8));
+            maxRight = Math.min(maxRight, Math.floor(innerRight - 8));
+          }
+        }
+        p = p.parentElement;
+      }
+      const avail = maxRight - minLeft;
+      if (!(avail > 0)) return fallback;
+      const width = Math.min(238, avail, Math.max(1, viewportW - 24));
+      const right = Number.isFinite(r.right) ? r.right : r.left + (Number.isFinite(r.width) ? r.width : 0);
+      let desired = r.left + width > maxRight ? right - width : r.left;
+      const maxLeft = Math.max(minLeft, maxRight - width);
+      desired = Math.min(Math.max(desired, minLeft), maxLeft);
+      return { left: Math.round(desired - r.left), width: Math.round(width) };
+    }
 
     function ToolControlPanel() {
       const [row, setRow] = useState(null);
@@ -952,6 +1132,14 @@ window.__ModuleLoader__.load({
         }
       };
       const [notice, setNotice] = useState(''); // 导入结果等一次性提示
+      // 预设同步菜单 / 结果提示 / 最近一次可撤销操作（只保留一次，其余编辑或切页签后失效）
+      const [syncMenu, setSyncMenu] = useState(null);
+      const [syncMenuPos, setSyncMenuPos] = useState({ left: 0, width: 238 });
+      const [syncFeedback, setSyncFeedback] = useState(null); // { text, undo }
+      const [lastSync, setLastSync] = useState(null); // { target, source, before }
+      const syncCaretRefs = useRef({});
+      const syncFocusOnOpen = useRef(false);
+      const syncBusyRef = useRef(false);
       const [, setLangTick] = useState(0);
       useEffect(() => {
         const bump = () => setLangTick((x) => x + 1);
@@ -964,6 +1152,42 @@ window.__ModuleLoader__.load({
         } catch (e) { /* ignore */ }
         return () => { langSubs.delete(bump); try { if (typeof un === 'function') un(); } catch (e) { /* ignore */ } };
       }, []);
+      useEffect(() => {
+        if (!syncMenu) return undefined;
+        const closeOnClick = () => setSyncMenu(null);
+        const onKey = (e) => {
+          if (e.key === 'Escape' || e.key === 'Tab') {
+            const target = syncMenu;
+            setSyncMenu(null);
+            if (e.key === 'Escape') {
+              e.preventDefault();
+              const caret = syncCaretRefs.current[target];
+              if (caret && typeof caret.focus === 'function') caret.focus();
+            }
+          }
+        };
+        const reposition = () => {
+          const caret = syncCaretRefs.current[syncMenu];
+          const box = caret && typeof caret.closest === 'function' ? caret.closest('.pset') : null;
+          if (box) setSyncMenuPos(syncMenuPlacement(box));
+        };
+        const win = typeof window.addEventListener === 'function' ? window : null;
+        document.addEventListener('click', closeOnClick);
+        document.addEventListener('keydown', onKey);
+        if (win) win.addEventListener('resize', reposition);
+        return () => {
+          document.removeEventListener('click', closeOnClick);
+          document.removeEventListener('keydown', onKey);
+          if (win) win.removeEventListener('resize', reposition);
+        };
+      }, [syncMenu]);
+      useEffect(() => {
+        if (!syncMenu || !syncFocusOnOpen.current) return;
+        syncFocusOnOpen.current = false;
+        const menu = document.querySelector('.tc .pset .pmenu');
+        const first = menu && menu.querySelector('.pm-item');
+        if (first && typeof first.focus === 'function') first.focus();
+      }, [syncMenu]);
 
       const load = useCallback(async () => {
         const r = CLIENT_CTX && CLIENT_CTX.remote;
@@ -1081,16 +1305,131 @@ window.__ModuleLoader__.load({
 
       const write = useCallback(async (patch) => {
         const r = CLIENT_CTX && CLIENT_CTX.remote;
-        if (!r || !row) return;
+        if (!r || !row) return false;
         try {
           const res = await r.settings.update(row.ns, patch, row.revision);
-          if (res && res.ok === false) setErr(tr('errWriteFailed', { err: String(res.error && res.error.message || '') }));
+          if (res && res.ok === false) {
+            setErr(tr('errWriteFailed', { err: String(res.error && res.error.message || '') }));
+            return false;
+          }
           await load();
-        } catch (e) { setErr(tr('errWriteFailed', { err: String(e && e.message || e) })); }
-      }, [row]);
+          return true;
+        } catch (e) {
+          setErr(tr('errWriteFailed', { err: String(e && e.message || e) }));
+          return false;
+        }
+      }, [row, load]);
 
+      const clearSync = () => {
+        setSyncMenu(null);
+        setSyncFeedback(null);
+        setLastSync(null);
+      };
+      const syncVisibleIn = (it, p) => (it.visibility ? it.visibility[p] !== false : true);
+      // 同步只改「目标 ∩ 来源」都挂载的工具：复制来源当前生效态；与全局继承同值时删键保持稀疏，
+      // 目标独有键原样保留，来源独有工具直接忽略。返回统计，供结果条展示。
+      const applySync = (next, target, source) => {
+        const sourceTools = [];
+        const targetTools = [];
+        for (const g of universe.groups || []) for (const it of g.items || []) {
+          const tool = it.full || it.name;
+          if (syncVisibleIn(it, source)) sourceTools.push(tool);
+          if (syncVisibleIn(it, target)) targetTools.push(tool);
+        }
+        const sourceSet = new Set(sourceTools);
+        const targetSet = new Set(targetTools);
+        const matched = targetTools.filter((t) => sourceSet.has(t));
+        const sourceOnly = sourceTools.filter((t) => !targetSet.has(t));
+        const targetOnly = targetTools.filter((t) => !sourceSet.has(t));
+        if (matched.length) {
+          next.presets[target] = next.presets[target] || {};
+          for (const tool of matched) {
+            const base = next.global[tool] ?? 'enabled';
+            const own = next.presets[source] ? next.presets[source][tool] : undefined;
+            const val = own !== undefined ? own : base;
+            if (val === base) delete next.presets[target][tool];
+            else next.presets[target][tool] = val;
+          }
+          if (!Object.keys(next.presets[target]).length) delete next.presets[target];
+        }
+        return { matched: matched.length, sourceOnly: sourceOnly.length, targetOnly: targetOnly.length };
+      };
+      const doSync = async (target, source) => {
+        if (syncBusyRef.current || !target || !source || target === source) return;
+        if (!presets.some((p) => p.id === source)) return;
+        const result = applySync(JSON.parse(JSON.stringify(states)), target, source);
+        const prevScope = scope;
+        setSyncMenu(null);
+        setNotice('');
+        setLastSync(null);
+        setScope(target);
+        if (!result.matched) {
+          setSyncFeedback({ text: tr('syncNone', { source, sourceOnly: result.sourceOnly }), undo: false });
+          return;
+        }
+        syncBusyRef.current = true;
+        try {
+          const before = JSON.parse(JSON.stringify(states));
+          const next = JSON.parse(JSON.stringify(states));
+          applySync(next, target, source);
+          const ok = await write({ statesJson: JSON.stringify(next) });
+          if (!ok) {
+            setScope(prevScope);
+            setSyncFeedback(null);
+            return;
+          }
+          setLastSync({ target, source, before });
+          setSyncFeedback({
+            text: tr('syncDone', { source, matched: result.matched, sourceOnly: result.sourceOnly, targetOnly: result.targetOnly }),
+            undo: true,
+          });
+        } finally {
+          syncBusyRef.current = false;
+        }
+      };
+      const undoSync = async () => {
+        if (syncBusyRef.current || !lastSync) return;
+        const snap = lastSync;
+        syncBusyRef.current = true;
+        setLastSync(null);
+        setSyncFeedback(null);
+        try {
+          const ok = await write({ statesJson: JSON.stringify(snap.before) });
+          if (!ok) return;
+          setScope(snap.target);
+          setNotice('');
+          setSyncFeedback({ text: tr('syncUndone', { target: snap.target, source: snap.source }), undo: false });
+        } finally {
+          syncBusyRef.current = false;
+        }
+      };
+      const selectScope = (p) => {
+        clearSync();
+        setScope(p);
+      };
+      const toggleSyncMenu = (p, e) => {
+        e.stopPropagation();
+        if (syncMenu === p) { setSyncMenu(null); return; }
+        const box = e.currentTarget && typeof e.currentTarget.closest === 'function' ? e.currentTarget.closest('.pset') : null;
+        syncFocusOnOpen.current = e.detail === 0;
+        setSyncMenuPos(syncMenuPlacement(box));
+        setSyncMenu(p);
+      };
+      const onSyncMenuKey = (e) => {
+        if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+        const items = Array.from(e.currentTarget.querySelectorAll('.pm-item'));
+        if (!items.length) return;
+        e.preventDefault();
+        let i = items.indexOf(document.activeElement);
+        if (e.key === 'Home') i = 0;
+        else if (e.key === 'End') i = items.length - 1;
+        else if (e.key === 'ArrowDown') i = (i + 1) % items.length;
+        else i = i <= 0 ? items.length - 1 : i - 1;
+        items[i].focus();
+      };
 
       const setMode = (tool, m) => {
+        clearSync();
         const next = JSON.parse(JSON.stringify(states));
         if (scope === 'global') {
           // 全局默认即启用：与原生基线同值不落键，保持稀疏存储。
@@ -1104,11 +1443,13 @@ window.__ModuleLoader__.load({
         write({ statesJson: JSON.stringify(next) });
       };
       const restore = (tool) => {
+        clearSync();
         const next = JSON.parse(JSON.stringify(states));
         if (scope === 'global') delete next.global[tool]; else if (next.presets[scope]) delete next.presets[scope][tool];
         write({ statesJson: JSON.stringify(next) });
       };
       const bulk = (g, m) => {
+        clearSync();
         const next = JSON.parse(JSON.stringify(states));
         const names = visibleItems(g).map((it) => it.full || it.name);
         if (scope === 'global') {
@@ -1123,6 +1464,7 @@ window.__ModuleLoader__.load({
         write({ statesJson: JSON.stringify(next) });
       };
       const saveSummary = (tool, text) => {
+        clearSync();
         const next = Object.assign({}, summaries);
         if (text) next[tool] = text; else delete next[tool];
         write({ summariesJson: JSON.stringify(next) });
@@ -1134,6 +1476,7 @@ window.__ModuleLoader__.load({
       // 导出：弹原生「另存为」，用户可选任意磁盘位置；Host 记住上次目录。
       const exportCfg = async () => {
         try {
+          clearSync();
           setNotice(tr('exporting'));
           const res = await fetch('/tool-set/pick-export', { method: 'POST' });
           const j = await res.json();
@@ -1146,6 +1489,7 @@ window.__ModuleLoader__.load({
       // 导入：弹原生「打开」，用户可选任意位置的导出 JSON；Host 记住上次目录。
       const importCfg = async () => {
         try {
+          clearSync();
           setNotice(tr('importing'));
           const res = await fetch('/tool-set/pick-import', { method: 'POST' });
           const j = await res.json();
@@ -1226,17 +1570,60 @@ window.__ModuleLoader__.load({
         return h(React.Fragment, null,
           h('p', { className: 'lede' }, tr('lede')),
           h('div', { className: 'tabs' },
-            tabs.map((p, i) => h(React.Fragment, { key: p },
-              i === 1 ? h('span', { className: 'inherit-ic', title: tr('inheritTitle'), 'aria-label': tr('inheritTitle') },
-                h('svg', { width: 24, height: 18, viewBox: '0 0 24 18', fill: 'none', xmlns: 'http://www.w3.org/2000/svg', 'aria-hidden': 'true' },
-                  h('circle', { cx: 3.6, cy: 9, r: 2.3, fill: 'currentColor' }),
-                  h('path', { d: 'M5.9 9H8.6C10.9 9 10.3 4.2 12.8 4.2H17.6M8.6 9C10.9 9 10.3 13.8 12.8 13.8H17.6', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round' }),
-                  h('circle', { cx: 19.3, cy: 4.2, r: 1.9, fill: 'currentColor', opacity: 0.92 }),
-                  h('circle', { cx: 19.3, cy: 13.8, r: 1.9, fill: 'currentColor', opacity: 0.92 }))) : null,
-              h('button', { className: scope === p ? 'on' : '', onClick: () => setScope(p) },
-                p === 'global' ? tr('global') : p,
-                p !== 'global' && overrideCount(p) ? h('span', { className: 'ov' }, String(overrideCount(p))) : null),
-            )),
+            tabs.map((p, i) => {
+              const icon = i === 1
+                ? h('span', { key: 'inherit-ic', className: 'inherit-ic', title: tr('inheritTitle'), 'aria-label': tr('inheritTitle') },
+                  h('svg', { width: 24, height: 18, viewBox: '0 0 24 18', fill: 'none', xmlns: 'http://www.w3.org/2000/svg', 'aria-hidden': 'true' },
+                    h('circle', { cx: 3.6, cy: 9, r: 2.3, fill: 'currentColor' }),
+                    h('path', { d: 'M5.9 9H8.6C10.9 9 10.3 4.2 12.8 4.2H17.6M8.6 9C10.9 9 10.3 13.8 12.8 13.8H17.6', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round' }),
+                    h('circle', { cx: 19.3, cy: 4.2, r: 1.9, fill: 'currentColor', opacity: 0.92 }),
+                    h('circle', { cx: 19.3, cy: 13.8, r: 1.9, fill: 'currentColor', opacity: 0.92 })))
+                : null;
+              if (p === 'global') {
+                return h(React.Fragment, { key: p },
+                  icon,
+                  h('button', { type: 'button', className: scope === p ? 'on' : '', 'aria-pressed': scope === p, onClick: () => selectScope(p) }, tr('global')));
+              }
+              const ov = overrideCount(p);
+              const others = presets.filter((s) => s.id !== p);
+              const open = syncMenu === p;
+              return h(React.Fragment, { key: p },
+                icon,
+                h('span', { className: 'pset' + (scope === p ? ' on' : '') + (open ? ' open' : '') + (!others.length ? ' solo' : '') },
+                  h('button', {
+                    type: 'button', className: 'pname', 'aria-pressed': scope === p,
+                    onClick: () => selectScope(p),
+                  }, p, ov ? h('span', { className: 'ov', title: tr('syncOverrideTitle', { n: ov }) }, String(ov)) : null),
+                  others.length ? h('button', {
+                    type: 'button', className: 'pcar',
+                    title: tr('syncMenuAria', { target: p }),
+                    'aria-label': tr('syncMenuAria', { target: p }),
+                    'aria-haspopup': 'menu', 'aria-expanded': open,
+                    ref: (el) => { if (el) syncCaretRefs.current[p] = el; else delete syncCaretRefs.current[p]; },
+                    onClick: (e) => toggleSyncMenu(p, e),
+                  }, '▾') : null,
+                  open ? h('div', {
+                    className: 'pmenu', role: 'menu', 'aria-label': tr('syncMenuAria', { target: p }),
+                    style: { left: syncMenuPos.left + 'px', width: syncMenuPos.width + 'px' },
+                    onClick: (e) => e.stopPropagation(), onKeyDown: onSyncMenuKey,
+                  },
+                    h('div', { className: 'pm-head' }, h('span', null, tr('syncToPrefix')), h('b', null, p)),
+                    others.map((s) => {
+                      const n = overrideCount(s.id);
+                      return h('button', {
+                        key: s.id, type: 'button', role: 'menuitem', className: 'pm-item',
+                        title: tr('syncItemTitle', { source: s.id, target: p }),
+                        onClick: () => doSync(p, s.id),
+                      },
+                        h('span', { className: 'pm-label' }, h('span', null, tr('syncFromPrefix')), h('b', null, s.id)),
+                        h('span', { className: 'pm-meta' + (n ? ' has' : ''), title: tr(n ? 'syncOverrideTitle' : 'syncInheritTitle', { n }) }, n ? tr('syncOverrideCount', { n }) : tr('syncInherit')),
+                      );
+                    }),
+                    h('div', { className: 'pm-foot' }, tr('syncFoot')),
+                  ) : null,
+                ),
+              );
+            }),
           ),
           h('div', { className: 'card' },
             h('div', { className: 'scope-head' },
@@ -1275,6 +1662,16 @@ window.__ModuleLoader__.load({
             // 导出 / 导入结果单独占一行：点击即清除。
             notice ? h('div', { className: 'iomsg-row' },
               h('span', { className: 'iomsg', title: notice, onClick: () => setNotice('') }, notice)) : null,
+            syncFeedback ? h('div', { className: 'iomsg-row' },
+              h('span', {
+                className: 'iomsg syncmsg', title: syncFeedback.text,
+                onClick: () => { setSyncFeedback(null); setLastSync(null); },
+              }, syncFeedback.text),
+              syncFeedback.undo ? h('button', {
+                type: 'button', className: 'undobtn', title: tr('syncUndoTitle'),
+                onClick: (e) => { e.stopPropagation(); undoSync(); },
+              }, '↺ ' + tr('syncUndo')) : null,
+            ) : null,
             h('div', { className: 'stats' },
               h('span', null, h('b', { className: 'g' }, String(stats.en)), ' ' + tr('statEnabled')),
               h('span', null, h('b', { className: 'b' }, String(stats.od)), ' ' + tr('statOndemand')),
