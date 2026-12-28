@@ -24,7 +24,7 @@ DSH 每次请求都会把全部可用工具的定义和参数结构塞进上下�
 
 ## 安装
 
-需要 DSH `0.3.0-rc.2` 或更高的 `0.3.x` 版本（`engines.dsh: ^0.3.0-rc.2`）。
+需要 DSH `0.3.0` 或更高版本（`engines.dsh: >=0.3.0`）。
 
 ```bash
 dsh plugin --profile web add dsh-tool-set
@@ -51,6 +51,10 @@ dsh plugin --profile web add dsh-tool-set
 
 ## 更新
 
+### v0.5.4
+
+- 放宽 DSH 版本要求：现在兼容 DSH 0.3.0 及以上版本。
+
 ### v0.5.3
 
 - 新增预设间一键同步：点预设右侧的小箭头，即可把来源预设中双方都挂载的工具状态同步到当前预设，并可撤销一次。
@@ -58,10 +62,6 @@ dsh plugin --profile web add dsh-tool-set
 ### v0.5.2
 
 - tool_search 检索列表为工具标注必填字段，意见反馈按钮改用 GitHub 官方图标。
-
-### v0.5.1
-
-- 补充 DSH 版本兼容说明与开源协议声明，新增市场图标。
 
 ## 已知限制
 

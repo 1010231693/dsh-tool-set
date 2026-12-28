@@ -24,7 +24,7 @@ Applies to DSH built-in tools, MCP tools, and skills. Set a global default, then
 
 ## Install
 
-Requires DSH `0.3.0-rc.2` or a later `0.3.x` release (`engines.dsh: ^0.3.0-rc.2`).
+Requires DSH `0.3.0` or later (`engines.dsh: >=0.3.0`).
 
 ```bash
 dsh plugin --profile web add dsh-tool-set
@@ -51,6 +51,10 @@ Then open **Settings → Tool Control**. Changes affect new requests; the curren
 
 ## Changelog
 
+### v0.5.4
+
+- Widens DSH compatibility: now supports DSH 0.3.0 and later.
+
 ### v0.5.3
 
 - Adds one-click synchronization between presets: use the small arrow on a preset tab to sync the states of tools mounted in both presets from a source preset to the current one, with one-step undo.
@@ -58,10 +62,6 @@ Then open **Settings → Tool Control**. Changes affect new requests; the curren
 ### v0.5.2
 
 - Marks each tool's required fields in tool_search results and switches the feedback button to the official GitHub icon.
-
-### v0.5.1
-
-- Adds the DSH version requirement and license declaration, and a storefront icon.
 
 ## Known limitations
 
