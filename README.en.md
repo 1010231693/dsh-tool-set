@@ -51,6 +51,10 @@ Then open **Settings → Tool Control**. Changes affect new requests; the curren
 
 ## Changelog
 
+### v0.5.5
+
+- Fixes on-demand skills such as `dsh-doc` being hard to find and missing their resource directory after loading, making skill files easier to discover and read correctly.
+
 ### v0.5.4
 
 - Widens DSH compatibility: now supports DSH 0.3.0 and later.

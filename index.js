@@ -668,18 +668,39 @@ export function apply(ctx, config) {
     try {
       for (const t of rawGetAll(agent) || []) {
         if (!t || !t.name || META_TOOLS.has(t.name) || modeOf(cur, scope, t.name) !== 'ondemand') continue;
-        items.push({ kind: 'tool', id: t.name, name: t.name, description: descFor(t.name, t.description, sum[t.name]), required: requiredFieldsOf(t) });
+        items.push({ kind: 'tool', id: t.name, name: t.name, description: descFor(t.name, t.description, sum[t.name]), rawDescription: String(t.description || '').trim(), customDescription: String(sum[t.name] || '').trim(), required: requiredFieldsOf(t) });
       }
     } catch { /* ignore */ }
     try {
       const { list } = await readSkillList(st ? st.scope : 'global');
       for (const s of list) {
         if (!s || !s.name || modeOf(cur, scope, s.name) !== 'ondemand') continue;
-        items.push({ kind: 'skill', id: s.name, name: s.name, description: descFor(s.name, s.description || s.whenToUse || '', sum[s.name]) });
+        const raw = [s.description, s.whenToUse].filter(Boolean).join(' ').trim();
+        items.push({ kind: 'skill', id: s.name, name: s.name, description: descFor(s.name, s.description || s.whenToUse || '', sum[s.name]), rawDescription: raw, customDescription: String(sum[s.name] || '').trim() });
       }
     } catch { /* ignore */ }
     return items;
   };
+
+  /* ---------- tool_search 检索：宽松分词 + 相关性排序（原始说明与自定义说明都参与） ---------- */
+  const normalizeSearch = (v) => String(v == null ? '' : v).normalize('NFKC').toLowerCase();
+  const searchTokens = (v) => [...new Set(normalizeSearch(v).match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]+|[a-z0-9]+/gu) || [])];
+  const searchScore = (id, raw, custom, q, tokens) => {
+    let score = 0;
+    if (id === q) score += 1000;
+    if (q && id.includes(q)) score += 300;
+    if (q && custom.includes(q)) score += 120;
+    if (q && raw.includes(q)) score += 60;
+    let hits = 0;
+    for (const w of tokens) {
+      if (id.includes(w)) { score += 40; hits++; }
+      else if (custom.includes(w)) { score += 12; hits++; }
+      else if (raw.includes(w)) { score += 6; hits++; }
+    }
+    if (tokens.length && hits === tokens.length) score += 25;
+    return score;
+  };
+  const LIMIT = 30;
 
   /* ---------- 按需发现：tool_search（只检索当前 scope 的按需能力；完整说明不截断） ---------- */
   ctx.tools.register({
@@ -714,10 +735,25 @@ export function apply(ctx, config) {
       }
       const scoped = items.filter((it) => kind === 'all' || it.kind === kind);
       if (!scoped.length) return textOut(ht('searchEmpty'));
-      const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-      const matched = words.length ? scoped.filter((it) => words.every((w) => (it.id + ' ' + it.description).toLowerCase().includes(w))) : scoped;
-      if (!matched.length) return textOut(ht('searchNoMatch', { query }));
-      const LIMIT = 30;
+      const q = normalizeSearch(query);
+      const tokens = searchTokens(query);
+      const ranked = scoped.map((it, index) => {
+        const id = normalizeSearch(it.id);
+        const raw = normalizeSearch(it.rawDescription);
+        const custom = normalizeSearch(it.customDescription);
+        const hay = id + ' ' + raw + ' ' + custom;
+        const full = !!q && hay.includes(q);
+        const word = tokens.some((w) => hay.includes(w));
+        return { it, index, matched: !q || full || word, score: q && (full || word) ? searchScore(id, raw, custom, q, tokens) : 0 };
+      }).filter((x) => x.matched);
+      if (!ranked.length) {
+        const available = scoped.slice(0, LIMIT).map((it) => `[${it.kind}] ${it.id}`).join(', ');
+        let text = ht('searchNoMatch', { query }) + '\n' + ht('searchNoMatchAvailable', { items: available });
+        if (scoped.length > LIMIT) text += '\n' + ht('searchTruncated', { n: LIMIT, total: scoped.length });
+        return textOut(text + '\n\n' + ht('searchFollowup'));
+      }
+      ranked.sort((a, b) => b.score - a.score || a.index - b.index);
+      const matched = ranked.map((x) => x.it);
       const lines = matched.slice(0, LIMIT).map((it) => {
         const line = `- [${it.kind}] ${it.id}: ${it.description}`;
         if (it.kind !== 'tool' || !it.required || !it.required.length) return line;
@@ -790,7 +826,23 @@ export function apply(ctx, config) {
           if (loaded) loaded.add(id);
           const desc = String(sk.description || sk.whenToUse || '').trim();
           const body = String(sk.content || '').trim();
-          return textOut(`${ht('skillTitle', { name: id })}\n\n${desc ? desc + '\n\n' : ''}${body}`);
+          const base = sk.resourceBase;
+          const esc = (v) => String(v).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+          let hint = '';
+          if (base === undefined) {
+            const provider = sk.provider;
+            if (typeof provider === 'string' && provider.trim()) {
+              hint = `<skill_resources>\nResources for this skill are managed by provider "${esc(provider)}".\nLoad referenced resources only as needed.\n</skill_resources>\n\n`;
+            }
+          } else if (base && base.kind === 'directory' && typeof base.path === 'string' && base.path.trim() && (base.host === undefined || typeof base.host === 'string')) {
+            const host = base.host === undefined ? '' : ` on host ${esc(JSON.stringify(base.host))}`;
+            hint = `<skill_resources>\nBase directory for this skill: ${esc(base.path)}${host}\nResolve relative paths mentioned by this skill against the base directory before using them. Load referenced resources only as needed.\n</skill_resources>\n\n`;
+          } else if (base && base.kind === 'url' && typeof base.url === 'string' && base.url.trim()) {
+            hint = `<skill_resources>\nBase URL for this skill: ${esc(base.url)}\nResolve relative URLs mentioned by this skill against the base URL before using them. Load referenced resources only as needed.\n</skill_resources>\n\n`;
+          } else if (base && base.kind === 'opaque' && typeof base.description === 'string' && base.description.trim()) {
+            hint = `<skill_resources>\nResources for this skill: ${esc(base.description)}\nLoad referenced resources only as needed.\n</skill_resources>\n\n`;
+          }
+          return textOut(`${ht('skillTitle', { name: id })}\n\n${desc ? desc + '\n\n' : ''}${hint}${body}`);
         }
         return textOut(ht('callBadKind'));
       } catch (e) {
